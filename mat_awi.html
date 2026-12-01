@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MATAWI — AI + Analytics</title>
+<title>MATAWI — Device Lock</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
@@ -25,8 +26,9 @@ header p{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#a99
 .rooms button.privateBtn{border-color:#d4af37;color:#f0d47a;background:rgba(212,175,55,.08)}
 #privateBanner{display:none;background:linear-gradient(90deg,#2a2205,#1a1605);border:1px solid rgba(212,175,55,.5);color:#f0d47a;font-size:12px;text-align:center;padding:8px 12px;margin:8px 14px 0;border-radius:12px;max-width:900px;align-self:center;width:calc(100% - 28px)}
 #adminBanner{display:none;background:#1a2a1a;border:1px solid #4ade80;color:#a7f3d0;font-size:12px;text-align:center;padding:8px;border-radius:12px;margin:8px 14px 0}
+#blockedBanner{display:none;background:#3a0a0a;border:1px solid #dc2626;color:#fca5a5;font-size:12px;text-align:center;padding:8px;border-radius:12px;margin:8px 14px 0}
 #chat{flex:1;overflow-y:auto;padding:18px 14px 8px;display:flex;flex-direction:column;gap:14px;max-width:900px;margin:0 auto;width:100%;background:radial-gradient(600px 300px at 50% -50px,rgba(212,175,55,.10),transparent 70%)}
-.msg{max-width:85%;padding:11px 14px;border-radius:18px;background:#211e18;border:1px solid #2e2a22;align-self:flex-start;box-shadow:0 4px 16px rgba(0,0,0,.25);animation:fade .25s ease}
+.msg{max-width:85%;padding:11px 14px;border-radius:18px;background:#211e18;border:1px solid #2e2a22;align-self:flex-start;box-shadow:0 4px 16px rgba(0,0,0,.25);animation:fade .25s ease;position:relative}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .msg.mine{align-self:flex-end;background:linear-gradient(135deg,#f0d47a,#c9a227);color:#1c1705;border:none;border-top-right-radius:6px}
 .msg.ai{background:#1e2a3a;border:1px solid #3b82f6;align-self:flex-start}
@@ -36,6 +38,10 @@ header p{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#a99
 .msg img{max-width:100%;border-radius:12px;margin-top:6px}
 .msg audio{width:200px;margin-top:4px}
 .msg small{font-size:10px;opacity:.7;display:block;margin-top:5px}
+.adminRow{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.delBtn{background:#dc2626;color:#fff;border:none;font-size:11px;padding:5px 10px;border-radius:999px;cursor:pointer;font-weight:600}
+.blockBtn{background:#7c3aed;color:#fff;border:none;font-size:11px;padding:5px 10px;border-radius:999px;cursor:pointer;font-weight:600}
+.mine .delBtn,.mine .blockBtn{background:rgba(0,0,0,.25)}
 .reactions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .reactBtn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:12px;padding:4px 9px;border-radius:999px;cursor:pointer}
 .mine .reactBtn{background:rgba(0,0,0,.15);border-color:rgba(0,0,0,.2);color:#1c1705}
@@ -67,7 +73,9 @@ header p{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#a99
 .stat{background:#12100d;border:1px solid #332e24;border-radius:14px;padding:12px}
 .stat b{font-size:22px;color:#f0d47a;display:block}
 .stat span{font-size:11px;color:#a99a7a}
-#analyticsList{text-align:left;font-size:13px;line-height:1.6;color:#e8d48a;background:#12100d;border-radius:12px;padding:12px;margin-top:10px}
+#analyticsList,#blockedList{text-align:left;font-size:13px;line-height:1.6;color:#e8d48a;background:#12100d;border-radius:12px;padding:12px;margin-top:10px}
+.blockedItem{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #2e2a22}
+.unblockBtn{background:#16a34a !important;color:#fff !important;padding:6px 10px !important;font-size:12px !important;width:auto !important;margin:0 !important}
 #myCodeBox{display:none;background:#12100d;border:1px dashed #d4af37;border-radius:14px;padding:14px;margin:10px 0}
 #myCodeBox b{font-size:26px;letter-spacing:4px;color:#f0d47a}
 #adminRooms{margin-top:10px;text-align:left}
@@ -75,15 +83,16 @@ header p{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#a99
 </style>
 </head>
 <body>
-<div id="setup"><div class="card"><h2>MATAWI<span>.</span></h2><p>Welcome to the gold room.<br>Enter your name to continue.</p><input id="nameInput" placeholder="Your name e.g. Kihoro" maxlength="20"><input id="adminCodeInput" type="password" placeholder="Admin Code (optional)" maxlength="20"><button onclick="join()">Enter Chat →</button><div class="small">Members: leave Admin Code empty<br>Try: @raw ai hello in any room!</div></div></div>
+<div id="setup"><div class="card"><h2>MATAWI<span>.</span></h2><p>Welcome to the gold room.<br>Enter your name to continue.</p><input id="nameInput" placeholder="Your name e.g. Kihoro" maxlength="20"><input id="adminCodeInput" type="password" placeholder="Admin Code (optional)" maxlength="20"><button onclick="join()">Enter Chat →</button><div class="small">1 Phone = 1 Account • No second login<br>Try: @raw ai hello</div></div></div>
 
 <div id="privateModal"><div class="card"><h3>🔒 Private Room</h3><p id="privateModalText">Only people with your code can enter.<br>Talk freely here — photos + voice allowed.</p><button onclick="createPrivate()">+ Create New Private Room</button><input id="codeInput" placeholder="Enter code e.g. 4821" maxlength="10"><button class="secondary" onclick="joinPrivate()">Join With Code →</button><div id="myCodeBox"><p style="margin:0 0 6px">Share this code:</p><b id="myCodeText"></b></div><div id="adminRooms"></div><button class="secondary" onclick="closePrivate()">← Back to Public</button></div></div>
 
-<div id="analyticsModal"><div class="card"><h3>📊 MATAWI Analytics</h3><p>Live numbers for your marketing project</p><div class="statGrid"><div class="stat"><b id="statTotal">0</b><span>Total Messages</span></div><div class="stat"><b id="statReact">0</b><span>Total Reactions</span></div><div class="stat"><b id="statMembers">0</b><span>Members Joined</span></div><div class="stat"><b id="statPrivate">0</b><span>Private Rooms</span></div></div><div id="analyticsList">Loading...</div><button onclick="loadAnalytics()">🔄 Refresh</button><button class="secondary" onclick="document.getElementById('analyticsModal').style.display='none'">Close</button></div></div>
+<div id="analyticsModal"><div class="card"><h3>📊 MATAWI Analytics</h3><p>Live numbers for your marketing project</p><div class="statGrid"><div class="stat"><b id="statTotal">0</b><span>Total Messages</span></div><div class="stat"><b id="statReact">0</b><span>Total Reactions</span></div><div class="stat"><b id="statMembers">0</b><span>Members Joined</span></div><div class="stat"><b id="statPrivate">0</b><span>Private Rooms</span></div></div><div id="analyticsList">Loading...</div><div id="blockedList"></div><button onclick="loadAnalytics()">🔄 Refresh</button><button class="secondary" onclick="document.getElementById('analyticsModal').style.display='none'">Close</button></div></div>
 
 <header><div class="logo">💬</div><div><h1>MATAWI<span>.</span></h1><p id="roomLabel">Public Room • Announcements</p></div><div class="topBtns"><button class="topBtn" onclick="askAIButton()">🤖 AI</button><button class="topBtn" id="analyticsBtn" style="display:none" onclick="openAnalytics()">📊 Analytics</button></div></header>
 <div class="rooms"><button class="active" onclick="switchRoom('public',this)">🌍 Public</button><button onclick="switchRoom('general',this)">💬 General</button><button onclick="switchRoom('music',this)">🎵 Music</button><button onclick="switchRoom('sports',this)">⚽ Sports</button><button class="privateBtn" onclick="openPrivate()">🔒 Private</button></div>
-<div id="adminBanner">👑 You are ADMIN — You can post in Public + enter any Private Room + See Analytics</div>
+<div id="adminBanner">👑 You are ADMIN — Post + Delete + Block + Analytics + Enter Any Private Room</div>
+<div id="blockedBanner">🚫 This DEVICE has been BLOCKED by Admin. Changing your name will NOT unblock you.</div>
 <div id="privateBanner">🔒 You are in Private Room <b id="privateCodeLabel"></b> • Talk freely here • <span onclick="leavePrivate()" style="text-decoration:underline;cursor:pointer">Leave</span></div>
 <div id="chat"></div><div id="typing"></div>
 <div class="inputBar"><div class="inputBarInner"><button class="iconBtn" id="photoBtn" onclick="document.getElementById('file').click()">📷</button><input type="file" id="file" accept="image/*" hidden onchange="sendPhoto(this)"><input type="text" id="msgInput" placeholder="Type... or @raw ai for Monraw AI" autocomplete="off"><button class="iconBtn" id="aiBtn" onclick="askAIButton()">🤖</button><button class="iconBtn" id="voiceBtn" onclick="toggleVoice()">🎤</button><button class="iconBtn" id="sendBtn" onclick="sendMsg()">➤</button></div></div>
@@ -100,26 +109,35 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 const ADMIN_CODE = "40483245Mm";
+// DEVICE ID - Unique per phone/browser, saved forever, survives name change
+let deviceId = localStorage.getItem('matawi_device');
+if(!deviceId){ deviceId = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2,9); localStorage.setItem('matawi_device', deviceId); }
 let myName = localStorage.getItem('matawi_name') || '';
 let isAdmin = localStorage.getItem('matawi_admin') === '1';
+let isBlocked = false;
 let currentRoom = 'public';
 let privateCode = '';
 let colorMap = {};
 let mediaRecorder, audioChunks = [], isRec = false;
 if(myName){ document.getElementById('nameInput').value = myName; }
+function safeKey(n){ return String(n).replace(/[.#$\[\]\/]/g,'_').toLowerCase(); }
 function isPublicRoom(){ return ['public','general','music','sports'].includes(currentRoom); }
 function isAICommand(txt){ return txt.trim().toLowerCase().startsWith('@raw ai'); }
+function checkBlocked(){
+  if(isAdmin) return;
+  // Check BOTH name-block AND device-block
+  db.ref('blocked_devices/'+deviceId).on('value', snap=>{
+    isBlocked = snap.exists();
+    document.getElementById('blockedBanner').style.display = isBlocked ? 'block' : 'none';
+  });
+  db.ref('blocked_users/'+safeKey(myName)).on('value', snap=>{
+    if(snap.exists()){ isBlocked=true; document.getElementById('blockedBanner').style.display='block'; }
+  });
+}
 function updateInputState(){
   let inp=document.getElementById('msgInput');
-  // In Public, members CAN'T type normally, BUT they CAN type @raw ai - so we keep input ENABLED for everyone
-  // and block non-AI messages in sendMsg()
-  inp.disabled = false;
-  document.getElementById('sendBtn').disabled = false;
-  if(isAdmin || !isPublicRoom()){
-    inp.placeholder = 'Type... or @raw ai for Monraw AI';
-  } else {
-    inp.placeholder = '🔒 Only Admin posts here — Type @raw ai + question for AI, or React ❤️';
-  }
+  inp.disabled = false; document.getElementById('sendBtn').disabled = false;
+  inp.placeholder = (isAdmin || !isPublicRoom()) ? 'Type... or @raw ai for Monraw AI' : '🔒 Only Admin posts here — Type @raw ai + question for AI, or React ❤️';
 }
 function getColorFor(name){
   if(name==='Monraw AI 🤖') return 'n-blue';
@@ -131,16 +149,44 @@ function getColorFor(name){
   }
   return colorMap[name];
 }
-function join(){
+async function join(){
   let n = document.getElementById('nameInput').value.trim();
   if(!n){ alert('Enter your name boss'); return; }
   let code = document.getElementById('adminCodeInput').value.trim();
+  let isAdminLogin = (code === ADMIN_CODE);
+  if(code!=='' && !isAdminLogin){ alert('Wrong admin code — joining as member'); }
+
+  // 1. CHECK IF THIS DEVICE IS BLOCKED (even with new name)
+  let devBlock = await db.ref('blocked_devices/'+deviceId).once('value');
+  if(devBlock.exists() && !isAdminLogin){ alert('🚫 This device is BLOCKED by Admin. Changing name will not help.'); return; }
+
+  // 2. ONE DEVICE = ONE NAME - Check if this phone already has a name
+  let devSnap = await db.ref('devices/'+deviceId).once('value');
+  if(devSnap.exists() && !isAdminLogin){
+    let lockedName = devSnap.val().name;
+    if(lockedName.toLowerCase() !== n.toLowerCase()){
+      alert('⚠️ This phone is already registered as "'+lockedName+'".\n\n1 Phone = 1 Account.\nYou cannot create a second login.\n\nJoining as '+lockedName+' instead.');
+      n = lockedName;
+      document.getElementById('nameInput').value = n;
+    }
+  }
+  // 3. CHECK IF NAME IS ALREADY TAKEN BY ANOTHER DEVICE
+  let nameSnap = await db.ref('names/'+safeKey(n)).once('value');
+  if(nameSnap.exists() && nameSnap.val().deviceId !== deviceId && !isAdminLogin){
+    alert('⚠️ Name "'+n+'" is already taken on another phone.\nPlease use a different name.');
+    return;
+  }
+
   myName = n; localStorage.setItem('matawi_name', n);
-  if(code === ADMIN_CODE){ isAdmin = true; localStorage.setItem('matawi_admin','1'); alert('👑 Welcome Admin!'); }
-  else { if(code!=='') alert('Wrong admin code — joining as member'); isAdmin=false; localStorage.setItem('matawi_admin','0'); }
+  // Lock this device to this name + lock this name to this device
+  db.ref('devices/'+deviceId).set({name:n, lastSeen:Date.now()});
+  db.ref('names/'+safeKey(n)).set({deviceId:deviceId, lastSeen:Date.now()});
+
+  if(isAdminLogin){ isAdmin = true; localStorage.setItem('matawi_admin','1'); alert('👑 Welcome Admin!'); }
+  else { isAdmin=false; localStorage.setItem('matawi_admin','0'); }
   if(isAdmin){ document.getElementById('adminBanner').style.display='block'; document.getElementById('analyticsBtn').style.display='block'; }
   document.getElementById('setup').style.display = 'none';
-  updateInputState(); listenRoom();
+  updateInputState(); checkBlocked(); listenRoom();
 }
 function openAnalytics(){
   if(!isAdmin){ alert('Only Admin can see Analytics'); return; }
@@ -163,13 +209,23 @@ async function loadAnalytics(){
   document.getElementById('statMembers').textContent=members.size;
   document.getElementById('statPrivate').textContent=privCount;
   document.getElementById('analyticsList').innerHTML=perRoom+`<br>👥 Members:<br>${[...members].join(', ')||'None yet'}`;
+  let bSnap = await db.ref('blocked_devices').once('value');
+  let bData = bSnap.val()||{};
+  let html = '<p style="margin:10px 0 6px">🚫 <b>Blocked Devices (Name + Device):</b></p>';
+  if(Object.keys(bData).length===0) html+='No one blocked ✅';
+  else {
+    for(let k in bData){
+      let name = bData[k].name || k;
+      html+=`<div class="blockedItem"><span>🚫 ${name}</span><button class="unblockBtn" onclick="unblockDevice('${k}')">Unblock</button></div>`;
+    }
+  }
+  document.getElementById('blockedList').innerHTML = html;
 }
 function askAIButton(){
+  if(isBlocked){ alert('🚫 You are blocked by Admin'); return; }
   let q = prompt('🤖 Ask Monraw AI anything:','What is this project about?');
   if(!q) return;
-  let full = '@raw ai ' + q;
-  db.ref('messages/' + currentRoom).push({name:myName, text:full, type:'text', time:Date.now()});
-  // AI will auto-reply via showMsg listener
+  db.ref('messages/' + currentRoom).push({name:myName, text:'@raw ai ' + q, type:'text', time:Date.now(), deviceId:deviceId});
 }
 function getAIAnswer(q){
   q=q.toLowerCase();
@@ -185,7 +241,31 @@ function getAIAnswer(q){
 function sendAIMessage(question){
   let clean = question.replace(/@raw ai/gi,'').trim() || question;
   let answer = getAIAnswer(clean);
-  db.ref('messages/' + currentRoom).push({name:'Monraw AI 🤖', text:answer, type:'text', time:Date.now(), isAI:true});
+  db.ref('messages/' + currentRoom).push({name:'Monraw AI 🤖', text:answer, type:'text', time:Date.now(), isAI:true, deviceId:'AI'});
+}
+function deleteMsg(key){
+  if(!isAdmin){ alert('Only Admin can delete'); return; }
+  if(!confirm('🗑️ Delete this message for everyone?')) return;
+  db.ref('messages/' + currentRoom + '/' + key).remove();
+}
+function blockUser(userName, key, userDeviceId){
+  if(!isAdmin) return;
+  if(userName==='Monraw AI 🤖'){ alert('Cannot block AI'); return; }
+  if(!confirm('🚫 Block '+userName+' + THEIR DEVICE?\n\nThey cannot rejoin even if they change name.')) return;
+  // Block BOTH name + device
+  db.ref('blocked_users/'+safeKey(userName)).set({name:userName, blockedBy:myName, blockedAt:Date.now()});
+  if(userDeviceId && userDeviceId!=='AI'){
+    db.ref('blocked_devices/'+userDeviceId).set({name:userName, blockedBy:myName, blockedAt:Date.now()});
+  }
+  alert('🚫 '+userName+' + device blocked! Changing name will NOT help them.');
+}
+function unblockDevice(devId){
+  if(!isAdmin) return;
+  db.ref('blocked_devices/'+devId).once('value', snap=>{
+    if(snap.exists()) db.ref('blocked_users/'+safeKey(snap.val().name)).remove();
+    db.ref('blocked_devices/'+devId).remove();
+    loadAnalytics();
+  });
 }
 function openPrivate(){
   document.getElementById('privateModal').style.display='flex';
@@ -232,6 +312,7 @@ function listenRoom(){
   currentRef = db.ref('messages/' + currentRoom);
   currentRef.limitToLast(100).on('child_added', (snap)=>{ showMsg(snap.key, snap.val()); });
   currentRef.on('child_changed', (snap)=>{ updateReactions(snap.key, snap.val()); });
+  currentRef.on('child_removed', (snap)=>{ let el=document.getElementById('msg-'+snap.key); if(el) el.remove(); });
 }
 function showMsg(key,m){
   if(document.getElementById('msg-'+key)) return;
@@ -249,9 +330,14 @@ function showMsg(key,m){
   if(isPublicRoom()){
     reactHTML=`<div class="reactions"><button class="reactBtn" onclick="react('${key}','❤️')">❤️ <span id="c-${key}-heart">0</span></button><button class="reactBtn" onclick="react('${key}','🔥')">🔥 <span id="c-${key}-fire">0</span></button><button class="reactBtn" onclick="react('${key}','👍')">👍 <span id="c-${key}-like">0</span></button><button class="reactBtn" onclick="react('${key}','😂')">😂 <span id="c-${key}-laugh">0</span></button></div>`;
   }
-  div.innerHTML = `<b class="${color}">${escapeHtml(m.name)} ${isMine?'(You)':''}</b>${content}<small>${time}</small>${reactHTML}`;
+  let adminHTML = '';
+  if(isAdmin && m.name !== myName && !m.isAI){
+    adminHTML = `<div class="adminRow"><button class="delBtn" onclick="deleteMsg('${key}')">🗑️ Delete</button><button class="blockBtn" onclick="blockUser('${escapeHtml(m.name)}','${key}','${m.deviceId||''}')">🚫 Block Device</button></div>`;
+  } else if(isAdmin){
+    adminHTML = `<div class="adminRow"><button class="delBtn" onclick="deleteMsg('${key}')">🗑️ Delete</button></div>`;
+  }
+  div.innerHTML = `<b class="${color}">${escapeHtml(m.name)} ${isMine?'(You)':''}</b>${content}<small>${time}</small>${reactHTML}${adminHTML}`;
   chat.appendChild(div); if(m.reactions) updateReactions(key,m); chat.scrollTop = chat.scrollHeight;
-  // AUTO AI TRIGGER: anyone types @raw ai -> Monraw AI replies instantly
   if(m.text && typeof m.text==='string' && m.text.toLowerCase().includes('@raw ai') && !m.isAI){
     document.getElementById('typing').textContent = '🤖 Monraw AI is typing...';
     setTimeout(()=>{ document.getElementById('typing').textContent=''; sendAIMessage(m.text); }, 1000);
@@ -262,20 +348,25 @@ function updateReactions(key,m){
   let map={'❤️':'heart','🔥':'fire','👍':'like','😂':'laugh'};
   for(let emoji in map){ let el=document.getElementById(`c-${key}-${map[emoji]}`); if(el) el.textContent = m.reactions[emoji] ? Object.keys(m.reactions[emoji]).length : 0; }
 }
-function react(key,emoji){ let safeName = myName.replace(/[.#$\[\]]/g,'_'); db.ref(`messages/${currentRoom}/${key}/reactions/${emoji}/${safeName}`).set(true); }
-function escapeHtml(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function react(key,emoji){
+  if(isBlocked){ alert('🚫 You are blocked'); return; }
+  let safeName = myName.replace(/[.#$\[\]]/g,'_'); db.ref(`messages/${currentRoom}/${key}/reactions/${emoji}/${safeName}`).set(true);
+}
+function escapeHtml(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,"\\'"); }
 function sendMsg(){
+  if(isBlocked){ alert('🚫 You have been blocked by Admin'); return; }
   let inp = document.getElementById('msgInput'); let txt = inp.value.trim(); if(!txt) return;
-  // RULE: In Public, members can ONLY send @raw ai messages. Normal messages blocked.
   if(isPublicRoom() && !isAdmin && !isAICommand(txt)){ alert('Only Admin can post in Public. Type @raw ai + question for AI, or React ❤️ or talk in Private!'); return; }
-  db.ref('messages/' + currentRoom).push({ name: myName, text: txt, type: 'text', time: Date.now() }); inp.value='';
+  db.ref('messages/' + currentRoom).push({ name: myName, text: txt, type: 'text', time: Date.now(), deviceId:deviceId }); inp.value='';
 }
 function sendPhoto(input){
+  if(isBlocked){ alert('🚫 You are blocked'); input.value=''; return; }
   let file = input.files[0]; if(!file) return;
   if(isPublicRoom() && !isAdmin){ alert('Photos only in Private Rooms!'); input.value=''; return; }
-  let reader = new FileReader(); reader.onload = e => { db.ref('messages/' + currentRoom).push({ name: myName, text: e.target.result, type: 'photo', time: Date.now() }); }; reader.readAsDataURL(file); input.value = '';
+  let reader = new FileReader(); reader.onload = e => { db.ref('messages/' + currentRoom).push({ name: myName, text: e.target.result, type: 'photo', time: Date.now(), deviceId:deviceId }); }; reader.readAsDataURL(file); input.value = '';
 }
 async function toggleVoice(){
+  if(isBlocked){ alert('🚫 You are blocked'); return; }
   if(isPublicRoom() && !isAdmin){ alert('Voice only in Private Rooms!'); return; }
   let btn = document.getElementById('voiceBtn');
   if(!isRec){
@@ -283,16 +374,20 @@ async function toggleVoice(){
       let stream = await navigator.mediaDevices.getUserMedia({audio:true});
       mediaRecorder = new MediaRecorder(stream); audioChunks = [];
       mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-      mediaRecorder.onstop = ()=>{ let blob = new Blob(audioChunks, {type:'audio/webm'}); let reader = new FileReader(); reader.onload = e => { db.ref('messages/' + currentRoom).push({name:myName, text:e.target.result, type:'voice', time:Date.now()}); }; reader.readAsDataURL(blob); };
+      mediaRecorder.onstop = ()=>{ let blob = new Blob(audioChunks, {type:'audio/webm'}); let reader = new FileReader(); reader.onload = e => { db.ref('messages/' + currentRoom).push({name:myName, text:e.target.result, type:'voice', time:Date.now(), deviceId:deviceId}); }; reader.readAsDataURL(blob); };
       mediaRecorder.start(); isRec = true; btn.classList.add('rec'); btn.textContent = '⏹️'; document.getElementById('typing').textContent = '🔴 Recording... Tap again to send';
     }catch(e){ alert('Mic permission needed'); }
   } else { mediaRecorder.stop(); isRec = false; btn.classList.remove('rec'); btn.textContent = '🎤'; document.getElementById('typing').textContent = ''; }
 }
 document.getElementById('msgInput').addEventListener('keydown', e=>{ if(e.key==='Enter') sendMsg(); });
 if(myName){
-  document.getElementById('setup').style.display = 'none';
-  if(isAdmin){ document.getElementById('adminBanner').style.display='block'; document.getElementById('analyticsBtn').style.display='block'; }
-  updateInputState(); listenRoom();
+  // Auto-login: check device block first
+  db.ref('blocked_devices/'+deviceId).once('value', snap=>{
+    if(snap.exists() && !isAdmin){ document.getElementById('setup').style.display='flex'; alert('🚫 This device is blocked'); return; }
+    document.getElementById('setup').style.display = 'none';
+    if(isAdmin){ document.getElementById('adminBanner').style.display='block'; document.getElementById('analyticsBtn').style.display='block'; }
+    updateInputState(); checkBlocked(); listenRoom();
+  });
 }
 </script>
 </body>
