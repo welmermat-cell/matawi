@@ -133,6 +133,48 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 const ADMIN_CODE = "40483245Mm";
+// ===== MONRAW AI FIX - COPY PASTE THIS - DO NOT EDIT ANYTHING ELSE =====
+let lastAIReply = 0;
+
+// 1. Kill the old spam welcome forever
+window.sendWelcome = function(){};
+window.autoAIReply = function(){};
+window.sendAIMessage = function(){};
+
+// 2. Stop all old timers that spam Welcome
+let _oldInterval = window.setInterval;
+window.setInterval = function(fn, time){
+  let code = fn.toString();
+  if(code.includes("Welcome") || code.includes("MATAWI") || code.includes("MONRAW")) return 0;
+  return _oldInterval(fn, time);
+};
+
+// 3. New clean AI - only when tagged
+function getAIReply(text){
+  let t = text.toLowerCase();
+  if(t.includes("project")) return "MATAWI by Mat = Public announcements + Private rooms. Share the link, enter name, no sign-up needed!";
+  if(t.includes("join")) return "To join: Open matawi-2.onrender.com, enter your name, you're in!";
+  if(t.includes("invite")) return "To invite: Share the MATAWI link + tell them to enter their name. That's it!";
+  if(t.includes("hi") || t.includes("hello") || t.includes("hey")) return "Hey! 👋 I'm Monraw AI. Ask me about MATAWI or how to join.";
+  return "Got it! Ask me 'what is this project?' or 'how do I join?'";
+}
+
+function maybeReplyAI(userText, userName){
+  if(userName === "MONRAW AI") return;
+  let lower = userText.toLowerCase();
+  if(!lower.includes("@raw ai") && !lower.includes("@monraw")) return;
+  if(Date.now() - lastAIReply < 20000) return;
+  lastAIReply = Date.now();
+  db.ref("messages").push({
+    name: "MONRAW AI",
+    text: getAIReply(userText),
+    room: currentRoom,
+    time: Date.now()
+  });
+}
+
+// 4. Hook it into your send button automatically
+let _oldPush = db.ref("messages").push;
 const MAX_VIDEO_SECONDS = 120;
 const MAX_VIDEO_SIZE_MB = 25;
 let savedTheme = localStorage.getItem('matawi_theme') || 'dark';
