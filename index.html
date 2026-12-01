@@ -2,159 +2,171 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matawi 🌿</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#0b0b0b;color:#fff;font-family:system-ui,Arial;display:flex;flex-direction:column;height:100vh;overflow:hidden}
-header{padding:12px 14px 8px;background:#111;border-bottom:1px solid #222}
-h1{margin:0;font-size:22px}
-h1 span{color:#25D366}
-p.sub{margin:2px 0 0;color:#888;font-size:12px}
-#top{display:flex;gap:8px;padding:10px}
-#top input{flex:1;padding:12px;border-radius:999px;border:1px solid #333;background:#1a1a1a;color:#fff;outline:none}
-#top button{padding:12px 14px;border-radius:999px;border:0;background:#25D366;font-weight:800}
-#rooms{display:flex;gap:8px;padding:0 10px 10px}
-#rooms button{flex:1;padding:10px;border-radius:999px;border:0;background:#1e1e1e;color:#fff;font-weight:700}
+*{box-sizing:border-box}body{margin:0;background:#0b0b0b;color:#fff;font-family:system-ui;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+body.light{background:#f2f2f2;color:#111}body.light header,body.light #inputBar{background:#fff}body.light .msg{background:#e9e9e9;color:#111}
+header{padding:12px;background:#111;border-bottom:1px solid #222;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:22px}h1 span{color:#25D366}
+#top,#rooms{display:flex;gap:8px;padding:10px} #top{padding-bottom:0} #rooms{padding-top:8px}
+input{flex:1;padding:12px;border-radius:999px;border:1px solid #333;background:#1a1a1a;color:#fff;outline:none}body.light input{background:#fff;color:#111}
+button{padding:12px;border-radius:999px;border:0;background:#25D366;font-weight:800;cursor:pointer}
+#rooms button{flex:1;background:#1e1e1e;color:#fff}body.light #rooms button{background:#ddd;color:#111}
 #rooms button.primary{background:#25D366;color:#000}
-#roomInfo{text-align:center;font-size:12px;color:#25D366;padding:0 0 6px;min-height:16px}
+#roomInfo{text-align:center;font-size:12px;color:#25D366}
 #chat{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:80%;padding:10px 12px;border-radius:16px;background:#1e1e1e;line-height:1.4;font-size:15px}
-.msg.me{align-self:flex-end;background:#25D366;color:#000;border-bottom-right-radius:4px}
-.msg.ai{background:#2b1a0e;border:1px solid #FFD70033}
-.msg small{display:block;font-size:11px;opacity:.6;margin-bottom:2px}
-#inputBar{display:flex;gap:8px;padding:10px;background:#111;border-top:1px solid #222}
-#inputBar input{flex:1;padding:13px;border-radius:999px;border:1px solid #333;background:#1a1a1a;color:#fff;outline:none}
-#inputBar button{padding:13px 18px;border-radius:999px;border:0;background:#25D366;font-weight:800;font-size:16px}
-#hint{text-align:center;font-size:11px;color:#666;padding:4px}
+.msg{max-width:82%;padding:10px;border-radius:16px;background:#1e1e1e;font-size:15px;word-break:break-word}
+.msg.me{align-self:flex-end;background:#25D366;color:#000}
+.msg.ai{background:#2b1a0e;border:1px solid #FFD70055}
+.msg small{display:block;font-size:11px;opacity:.6}
+.msg img,.msg video{width:100%;max-width:260px;border-radius:12px;margin-top:6px;display:block}
+.msg audio{width:100%;max-width:240px;margin-top:6px}
+#inputBar{display:flex;gap:6px;padding:10px;background:#111;border-top:1px solid #222;align-items:center}
+.icon{width:44px;height:44px;border-radius:50%;border:0;background:#222;color:#fff;font-size:19px}
+.icon.rec{background:red}
+#recBar{display:none;background:red;color:#fff;padding:8px;text-align:center;font-weight:800}
+#recBar button{background:#fff;color:#000;padding:6px 10px;margin-left:8px}
+#status{text-align:center;font-size:11px;color:#888}
 </style>
 </head>
 <body>
-<header><h1>Matawi <span>🌿</span></h1><p class="sub">Chat na marafiki • Private Rooms • Monraw AI</p></header>
-
-<div id="top">
-<input id="myName" placeholder="Jina lako... e.g Kihoro" maxlength="20">
-<button onclick="saveName()">Save</button>
-</div>
-
-<div id="rooms">
-<button class="primary" onclick="createPrivate()">🔒 Create Private</button>
-<button onclick="joinPrivate()">➡️ Join Private</button>
-<button onclick="goPublic()">🌍 Public</button>
-</div>
-<div id="roomInfo">🌍 Uko Public Room — kila mtu anaona</div>
-
+<header><h1>Matawi <span>🌿</span></h1><button onclick="toggleMode()" id="modeBtn">🌙</button></header>
+<div id="top"><input id="myName" placeholder="Jina lako..."><button onclick="saveName()">Save</button></div>
+<div id="rooms"><button class="primary" onclick="createPrivate()">🔒 Create Private</button><button onclick="joinPrivate()">➡️ Join</button><button onclick="goPublic()">🌍 Public</button></div>
+<div id="roomInfo">🌍 Public Room</div><div id="status">Connecting...</div>
+<div id="recBar"><span id="recTime">● 0s</span><button onclick="stopVoice()">⏹ Send</button><button onclick="cancelVoice()">✖ Cancel</button></div>
 <div id="chat"></div>
-
 <div id="inputBar">
-<input id="text" placeholder="Andika ujumbe... au @raw kwa AI" onkeydown="if(event.key==='Enter') send()">
+<label class="icon" style="display:flex;align-items:center;justify-content:center">📷<input type="file" id="fileInput" accept="image/*,video/*" hidden onchange="sendFile(this)"></label>
+<button class="icon" id="micBtn" onclick="toggleVoice()">🎤</button>
+<input id="text" placeholder="Andika... au @raw" onkeydown="if(event.key==='Enter')send()">
 <button onclick="send()">➤</button>
 </div>
-<div id="hint">Jaribu: @raw unda private room • @raw how to join • @raw nisaidie</div>
 
-<script src="/socket.io/socket.io.js"></script>
-<script>
-var socket = null;
-try{ socket = io(); }catch(e){ socket = null; }
-var myName = localStorage.getItem('matawi_name') || '';
-var currentRoom = 'public';
-var myCode = '';
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, push, onChildAdded, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getStorage, ref as sRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-document.getElementById('myName').value = myName;
+const firebaseConfig = {
+  apiKey: "AIzaSyAuBTA5eEQ1vM6oVR6aVgUd7icdD62f33E",
+  authDomain: "matawi.firebaseapp.com",
+  databaseURL: "https://matawi-default-rtdb.firebaseio.com",
+  projectId: "matawi",
+  storageBucket: "matawi.firebasestorage.app",
+  messagingSenderId: "368240195902",
+  appId: "1:368240195902:web:0754ab37b675da1dd0946f"
+};
 
-function saveName(){
-  myName = document.getElementById('myName').value.trim() || 'Guest';
-  localStorage.setItem('matawi_name', myName);
-  addMsg('Monraw AI', 'Sawa '+myName+'! Jina lako limesave ✅', true);
-}
-if(!myName){ myName = 'Guest'; }
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const storage = getStorage(app);
 
-function addMsg(user, text, isAI){
-  var div = document.createElement('div');
-  div.className = 'msg' + (user===myName ? ' me' : '') + (isAI ? ' ai' : '');
-  div.innerHTML = '<small>'+user+'</small>'+text.replace(/\n/g,'<br>');
+let myName = localStorage.getItem('matawi_name') || 'Guest';
+let room = 'public';
+let seen = new Set();
+document.getElementById('myName').value = myName==='Guest'?'':myName;
+
+window.toggleMode = () => { document.body.classList.toggle('light'); document.getElementById('modeBtn').textContent = document.body.classList.contains('light')?'☀️':'🌙'; }
+window.saveName = () => { myName = document.getElementById('myName').value.trim() || 'Guest'; localStorage.setItem('matawi_name', myName); alert('Sawa '+myName+' ✅'); }
+
+function showMsg(d){
+  const div = document.createElement('div');
+  div.className = 'msg' + (d.user===myName?' me':'') + (d.user==='Monraw AI'?' ai':'');
+  let inner = '';
+  if(d.type==='image') inner = '<img src="'+d.mediaUrl+'">';
+  else if(d.type==='video') inner = '<video src="'+d.mediaUrl+'" controls playsinline></video>';
+  else if(d.type==='voice') inner = '🎤<br><audio src="'+d.mediaUrl+'" controls></audio>';
+  else inner = (d.text||'').replace(/\n/g,'<br>');
+  div.innerHTML = '<small>'+d.user+'</small>' + inner;
   document.getElementById('chat').appendChild(div);
-  document.getElementById('chat').scrollTop = document.getElementById('chat').scrollHeight;
+  document.getElementById('chat').scrollTop = 999999;
 }
 
-// --- MONRAW AI - SMART, NOT A PARROT ---
-function monrawReply(rawText){
-  var q = rawText.replace(/@raw/gi,'').trim().toLowerCase();
-  var name = myName || 'rafiki';
-
-  if(q.includes('private') || q.includes('room') || q.includes('unda') || q.includes('create')){
-    var code = Math.random().toString(36).substring(2,7).toUpperCase();
-    currentRoom = code;
-    document.getElementById('roomInfo').textContent = '🔒 Uko Private Room: ' + code + ' — share hii code';
-    return "Sawa "+name+"! 🔒 Nimekuundia private room.\n\nCODE YAKO: "+code+"\n\nMpe rafiki yako hii code, aingie kwa 'Join Private' na aingize code. Mko pamoja sasa!";
-  }
-  if(q.includes('join') || q.includes('ingia') || q.includes('how to') || q.includes('jiunge')){
-    return "Kujiunga ni rahisi "+name+":\n1. Chukua CODE kutoka kwa rafiki yako\n2. Bonyeza 'Join Private' hapo juu\n3. Weka CODE — Done! Mko pamoja 🎉";
-  }
-  if(q.includes('hello') || q.includes('hi') || q === '' || q.includes('mambo') || q.includes('sawa') || q.includes('poa')){
-    return "Sawa "+name+"! Niko hapa 😊\nUnaweza kuniambia:\n• '@raw unda private room'\n• '@raw how to join'\n• '@raw nisaidie'";
-  }
-  if(q.includes('help') || q.includes('nisaidie') || q.includes('saidia')){
-    return "Niko hapa kukusaidia "+name+" 🙌\n• Kutengeneza room: '@raw unda private room'\n• Kujiunga: '@raw how to join'\n• Kuingia Public: Bonyeza 'Public' hapo juu";
-  }
-  if(q.includes('jina') || q.includes('name')){
-    return "Jina lako ni "+name+" ✅ Ukiwa unataka kubadilisha, andika juu hapo 'Jina lako' kisha Save.";
-  }
-  return "Nimekuelewa "+name+": '"+rawText.replace(/@raw/gi,'').trim()+"'.\nJaribu kuniambia '@raw unda private room' au '@raw how to join' — nitakusaidia haraka.";
-}
-
-function createPrivate(){
-  var code = Math.random().toString(36).substring(2,7).toUpperCase();
-  currentRoom = code;
-  document.getElementById('roomInfo').textContent = '🔒 Private Room: ' + code + ' — share hii code na rafiki yako';
-  addMsg('Monraw AI', 'Sawa! Private room imeundwa 🔒\nCODE: ' + code + '\nMpe rafiki yako hii code.', true);
-  if(socket) socket.emit('join-room', code);
-}
-function joinPrivate(){
-  var code = prompt('Weka Private Room Code:');
-  if(!code) return;
-  code = code.trim().toUpperCase();
-  currentRoom = code;
-  document.getElementById('roomInfo').textContent = '🔒 Uko Private Room: ' + code;
-  addMsg('Monraw AI', 'Karibu! Umejiunga na Private Room ' + code + ' 🎉', true);
-  if(socket) socket.emit('join-room', code);
-}
-function goPublic(){
-  currentRoom = 'public';
-  document.getElementById('roomInfo').textContent = '🌍 Uko Public Room — kila mtu anaona';
-  addMsg('Monraw AI', 'Uko Public sasa 🌍', true);
-  if(socket) socket.emit('join-room', 'public');
-}
-
-function send(){
-  var input = document.getElementById('text');
-  var text = input.value.trim();
-  if(!text) return;
-  if(!myName || myName==='Guest'){
-    var n = document.getElementById('myName').value.trim();
-    if(n){ myName = n; localStorage.setItem('matawi_name', myName); }
-  }
-  addMsg(myName, text, false);
-  if(socket) socket.emit('message', { user: myName, text: text, room: currentRoom });
-  if(text.toLowerCase().includes('@raw')){
-    setTimeout(function(){ addMsg('Monraw AI', monrawReply(text), true); }, 400);
-  }
-  input.value = '';
-  input.focus();
-}
-
-if(socket){
-  socket.on('message', function(data){
-    if(data.user === myName) return;
-    if(data.room && data.room !== currentRoom) return;
-    addMsg(data.user, data.text, data.user==='Monraw AI');
+function listen(){
+  document.getElementById('chat').innerHTML=''; seen.clear();
+  document.getElementById('roomInfo').textContent = room==='public' ? '🌍 Public Room' : '🔒 Private: '+room;
+  const q = query(ref(db,'matawi/'+room), limitToLast(100));
+  onChildAdded(q, snap => {
+    if(seen.has(snap.key)) return; seen.add(snap.key);
+    showMsg(snap.val());
   });
+  document.getElementById('status').textContent = '✅ Connected: '+room;
+}
+listen();
+
+async function pushMsg(obj){ await push(ref(db,'matawi/'+room), {...obj, ts: Date.now()}); }
+
+function aiReply(raw){
+  let q = raw.replace(/@raw/gi,'').trim().toLowerCase();
+  if(q.includes('private')||q.includes('unda')||q.includes('create')){
+    let code = Math.random().toString(36).substring(2,7).toUpperCase();
+    return {text:'Sawa '+myName+'! 🔒 Room yako: '+code+'\nMpe rafiki yako hii code.', newRoom:code};
+  }
+  if(q.includes('join')||q.includes('how')||q.includes('ingia')) return {text:'Kujiunga: Bonyeza Join, weka CODE ya rafiki yako. Done! 🎉'};
+  if(q.includes('voice')||q.includes('sauti')) return {text:'Voice: Bonyeza 🎤, ongea, Stop & Send.'};
+  if(q.includes('picha')||q.includes('photo')||q.includes('video')) return {text:'Picha/Video: Bonyeza 📷, chagua file.'};
+  if(q.includes('hello')||q.includes('hi')||q.includes('mambo')||q.includes('sawa')||q==='') return {text:'Sawa '+myName+'! Niko hapa 😊 Jaribu: @raw unda private room'};
+  return {text:'Nimekuelewa '+myName+'. Jaribu @raw unda private room'};
 }
 
-// Welcome message
-setTimeout(function(){
-  addMsg('Monraw AI', 'Karibu Matawi '+(myName||'rafiki')+'! 🌿\nAndika jina lako juu, kisha andika ujumbe.\nJaribu: @raw unda private room', true);
-}, 300);
+window.createPrivate = async () => { let code=Math.random().toString(36).substring(2,7).toUpperCase(); room=code; listen(); await pushMsg({user:'Monraw AI',text:'Private room '+code+' imeundwa 🔒 Share code!',type:'text'}); }
+window.joinPrivate = async () => { let c=prompt('Weka Code:'); if(!c) return; room=c.trim().toUpperCase(); listen(); }
+window.goPublic = () => { room='public'; listen(); }
+
+window.send = async () => {
+  let inp=document.getElementById('text'); let t=inp.value.trim(); if(!t) return;
+  if(myName==='Guest'){ let n=document.getElementById('myName').value.trim(); if(n){myName=n; localStorage.setItem('matawi_name',n);} }
+  inp.value='';
+  await pushMsg({user:myName,text:t,type:'text'});
+  if(t.toLowerCase().includes('@raw')){
+    let r=aiReply(t);
+    setTimeout(async()=>{
+      await pushMsg({user:'Monraw AI',text:r.text,type:'text'});
+      if(r.newRoom){ room=r.newRoom; listen(); }
+    },300);
+  }
+}
+
+window.sendFile = async (el) => {
+  let f=el.files[0]; if(!f) return;
+  document.getElementById('status').textContent='⬆️ Uploading...';
+  try{
+    let type=f.type.startsWith('image')?'image':f.type.startsWith('video')?'video':'file';
+    let snap=await uploadBytes(sRef(storage,'matawi/'+room+'/'+Date.now()+'_'+f.name), f);
+    let url=await getDownloadURL(snap.ref);
+    await pushMsg({user:myName,type,mediaUrl:url,text:''});
+    document.getElementById('status').textContent='✅ Sent!';
+  }catch(e){ alert('Upload failed: '+e.message); }
+  el.value='';
+}
+
+let rec=null, chunks=[], timer=null, sec=0, stream=null;
+window.toggleVoice = () => (rec && rec.state==='recording') ? window.stopVoice() : startVoice();
+async function startVoice(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    rec=new MediaRecorder(stream); chunks=[]; sec=0;
+    rec.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data)};
+    rec.onstop=async()=>{
+      let blob=new Blob(chunks,{type:'audio/webm'});
+      document.getElementById('status').textContent='⬆️ Uploading voice...';
+      let snap=await uploadBytes(sRef(storage,'matawi/'+room+'/voice_'+Date.now()+'.webm'), blob);
+      let url=await getDownloadURL(snap.ref);
+      await pushMsg({user:myName,type:'voice',mediaUrl:url,text:''});
+      document.getElementById('status').textContent='✅ Voice sent!';
+      stream.getTracks().forEach(t=>t.stop());
+    };
+    rec.start();
+    document.getElementById('recBar').style.display='block'; document.getElementById('micBtn').classList.add('rec');
+    timer=setInterval(()=>{sec++; document.getElementById('recTime').textContent='● '+sec+'s'},1000);
+  }catch(e){ alert('Ruhusu microphone 🎤'); }
+}
+window.stopVoice=()=>{ if(!rec) return; clearInterval(timer); document.getElementById('recBar').style.display='none'; document.getElementById('micBtn').classList.remove('rec'); rec.stop(); }
+window.cancelVoice=()=>{ if(!rec) return; clearInterval(timer); document.getElementById('recBar').style.display='none'; document.getElementById('micBtn').classList.remove('rec'); rec.onstop=null; rec.stop(); stream.getTracks().forEach(t=>t.stop()); }
+
+setTimeout(()=>showMsg({user:'Monraw AI',text:'Karibu Matawi! 🌿 Jaribu @raw unda private room • 📷 picha • 🎤 voice',type:'text'}),500);
 </script>
 </body>
 </html>
