@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mat_awi 🍃 V4</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',Arial;background:#0a0a0a;color:#fff;padding-bottom:155px}
+.header{background:linear-gradient(90deg,#000,#1a1a00,#000);padding:12px 15px;position:fixed;top:0;width:100%;border-bottom:2px solid #FFD400;z-index:10;display:flex;align-items:center;gap:10px}
+.avatar{width:48px;height:48px;background:linear-gradient(135deg,#FFD400,#ff8c00);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.header b{font-size:20px;color:#FFD400}
+.online{font-size:12px;color:#00ff88}
+#search{margin-left:auto;background:#222;border:1px solid #333;color:#fff;padding:9px 12px;border-radius:20px;width:90px;outline:none}
+#chat{margin-top:88px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:82%;padding:11px 14px;border-radius:20px;font-size:15px;position:relative;word-break:break-word}
+.mine{align-self:flex-end;background:linear-gradient(135deg,#FFD400,#ffaa00);color:#000;border-bottom-right-radius:5px}
+.theirs{align-self:flex-start;background:#1e1e1e;color:#fff;border:1px solid #2a2a2a;border-bottom-left-radius:5px}
+small{font-size:11px;opacity:.7;display:block;margin-bottom:3px;font-weight:bold}
+.time{font-size:10px;opacity:.6;text-align:right;margin-top:5px}
+.msg img.photo{width:100%;max-width:260px;border-radius:14px;margin-top:6px;display:block;cursor:pointer}
+.replyBox{font-size:12px;background:rgba(0,0,0,.18);padding:7px;border-left:3px solid #000;border-radius:8px;margin-bottom:6px}
+.theirs .replyBox{border-color:#FFD400;background:rgba(255,212,0,.12)}
+.react{position:absolute;bottom:-10px;right:10px;background:#222;border-radius:20px;padding:2px 7px;font-size:13px;border:1px solid #444}
+.btns{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.btns span{cursor:pointer;background:#333;color:#fff;padding:5px 9px;border-radius:20px;font-size:12px}
+.mine .btns span{background:rgba(0,0,0,.22);color:#000}
+#typing{position:fixed;bottom:150px;left:15px;font-size:12px;color:#00ff88;display:none;z-index:5;background:#111;padding:5px 10px;border-radius:20px}
+#replyPreview{display:none;background:#111;padding:9px 12px;border-left:3px solid #FFD400;font-size:13px;position:fixed;bottom:112px;width:100%;z-index:5}
+#photoPreview{display:none;position:fixed;bottom:112px;width:100%;background:#111;padding:8px;z-index:5;align-items:center;gap:10px}
+#photoPreview img{width:60px;height:60px;object-fit:cover;border-radius:10px}
+#bar{position:fixed;bottom:0;width:100%;background:#111;padding:8px;border-top:1px solid #333}
+#row1{display:flex;gap:5px;margin-bottom:7px;overflow-x:auto}
+#row1 span{background:#222;padding:7px 10px;border-radius:20px;cursor:pointer;font-size:16px;flex-shrink:0}
+#row2{display:flex;gap:5px;align-items:center}
+input{flex:1;padding:12px;border-radius:20px;border:1px solid #333;background:#222;color:#fff;outline:none}
+#name{max-width:80px}
+button{background:linear-gradient(135deg,#FFD400,#ffaa00);border:none;padding:12px 16px;border-radius:20px;font-weight:bold;color:#000;cursor:pointer}
+.camBtn{background:#222 !important;color:#fff !important;font-size:20px !important;padding:8px 12px !important}
+#fileInput{display:none}
+</style>
+</head>
+<body>
+<div class="header">
+<div class="avatar">🍃</div>
+<div><b>Mat_awi 🍃</b><br><span class="online" id="onlineTxt">● Online - Mat_awi Live</span></div>
+<input id="search" placeholder="🔍 Search" oninput="load(true)">
+</div>
+<div id="chat"></div>
+<div id="typing">✍️ Someone is typing...</div>
+<div id="replyPreview"><span id="replyText"></span> <span style="float:right;cursor:pointer" onclick="cancelReply()">✖️</span></div>
+<div id="photoPreview"><img id="prevImg"><span id="prevName" style="font-size:13px;flex:1"></span><span style="cursor:pointer;font-size:20px" onclick="cancelPhoto()">✖️</span></div>
+<div id="bar">
+<div id="row1">
+<span onclick="addEmoji('😂')">😂</span><span onclick="addEmoji('🔥')">🔥</span><span onclick="addEmoji('❤️')">❤️</span><span onclick="addEmoji('🍃')">🍃</span><span onclick="addEmoji('😍')">😍</span><span onclick="addEmoji('👏')">👏</span><span onclick="addEmoji('💯')">💯</span><span onclick="addEmoji('😭')">😭</span><span onclick="addEmoji('📸')">📸</span>
+</div>
+<div id="row2">
+<input id="name" placeholder="Your name">
+<input id="text" placeholder="Type a message..." onkeydown="if(event.key==='Enter')send()" oninput="showTyping()">
+<button class="camBtn" onclick="document.getElementById('fileInput').click()">📷</button>
+<input type="file" id="fileInput" accept="image/*" onchange="handlePhoto(event)">
+<button onclick="send()">Send ➤</button>
+</div>
+</div>
+<script>
+let myName = localStorage.getItem('matawi_name') || '';
+document.getElementById('name').value = myName;
+let replyTo = null;
+let pendingPhoto = null;
+let lastHash = '';
+let lastCount = -1;
+
+function addEmoji(e){ let t=document.getElementById('text'); t.value+=e; t.focus(); }
+function showTyping(){ document.getElementById('typing').style.display='block'; setTimeout(()=>{document.getElementById('typing').style.display='none'},1500); }
+function setReply(name,text){ replyTo={name,text:text.substring(0,60)}; document.getElementById('replyPreview').style.display='block'; document.getElementById('replyText').innerText='Replying to '+name+': '+replyTo.text; document.getElementById('text').focus(); }
+function cancelReply(){ replyTo=null; document.getElementById('replyPreview').style.display='none'; }
+function handlePhoto(e){
+  let file=e.target.files[0]; if(!file) return;
+  let reader=new FileReader();
+  reader.onload=function(ev){
+    pendingPhoto=ev.target.result;
+    document.getElementById('photoPreview').style.display='flex';
+    document.getElementById('prevImg').src=pendingPhoto;
+    document.getElementById('prevName').innerText=file.name;
+  };
+  reader.readAsDataURL(file);
+}
+function cancelPhoto(){ pendingPhoto=null; document.getElementById('photoPreview').style.display='none'; document.getElementById('fileInput').value=''; }
+function doReact(idx,emoji){ localStorage.setItem('react_'+idx,emoji); lastHash=''; load(); }
+
+async function getData(){
+  try{ let r=await fetch('/messages'); return await r.json(); }
+  catch(e){ return JSON.parse(localStorage.getItem('matawi_local')||'[]'); }
+}
+
+async function load(force){
+  let data = await getData();
+  let search=document.getElementById('search').value.toLowerCase();
+  let filtered=data.filter(m=>!search || (m.text&&m.text.toLowerCase().includes(search)) || m.name.toLowerCase().includes(search));
+  // NO BLINK FIX: if nothing changed, do nothing
+  let hash = JSON.stringify(filtered) + '|' + localStorage.length;
+  if(!force && hash===lastHash) return;
+  lastHash=hash;
+
+  let cur=document.getElementById('name').value;
+  // Only scroll if user was already at bottom
+  let atBottom = (window.innerHeight + window.scrollY) >= (document.body.scrollHeight - 200);
+  document.getElementById('chat').innerHTML=filtered.map((m,idx)=>{
+    let t=m.time?new Date(m.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
+    let reactEmoji=localStorage.getItem('react_'+idx)||'';
+    let replyHtml=m.reply?`<div class="replyBox"><b>${m.reply.name}</b><br>${m.reply.text}</div>`:'';
+    let photoHtml=m.photo?`<img class="photo" src="${m.photo}" onclick="window.open(this.src)">`:'';
+    let safeText=(m.text||'').replace(/'/g,"");
+    return `<div class="msg ${m.name===cur?'mine':'theirs'}"><small>${m.name}</small>${replyHtml}${m.text||''}${photoHtml}
+    <div class="btns"><span onclick="setReply('${m.name}','${safeText||'📷 Photo'}')">↩️ Reply</span><span onclick="doReact(${idx},'❤️')">❤️</span><span onclick="doReact(${idx},'🔥')">🔥</span><span onclick="doReact(${idx},'😂')">😂</span></div>
+    <div class="time">${t} ${m.name===cur?'✓✓':''}</div>${reactEmoji?`<div class="react">${reactEmoji}</div>`:''}</div>`
+  }).join('');
+  if(atBottom || force) window.scrollTo(0,document.body.scrollHeight);
+}
+
+async function send(){
+  let name=document.getElementById('name').value||'Guest';
+  localStorage.setItem('matawi_name',name);
+  let text=document.getElementById('text').value;
+  if(!text && !pendingPhoto) return;
+  let msg={name,text:text||(pendingPhoto?'📷 Photo':''),time:Date.now(),reply:replyTo,photo:pendingPhoto};
+  try{ await fetch('/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(msg)}); }
+  catch(e){ let local=JSON.parse(localStorage.getItem('matawi_local')||'[]'); local.push(msg); localStorage.setItem('matawi_local',JSON.stringify(local)); }
+  document.getElementById('text').value=''; cancelReply(); cancelPhoto(); load(true);
+}
+// Online dot changes, but does NOT reload chat = no blink
+setInterval(()=>{ let online=Math.random()>0.2; document.getElementById('onlineTxt').innerText=online?'● Online - Mat_awi Live':'○ Last seen recently'; document.getElementById('onlineTxt').style.color=online?'#00ff88':'#888'; },8000);
+// Check for new messages silently every 3 sec, but only redraw if changed
+setInterval(()=>load(false),3000);
+load(true);
+</script>
+</body>
+</html>
