@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MATAWI — Light / Dark</title>
+<title>MATAWI — Video</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
@@ -49,8 +48,10 @@ body.light .msg.ai{background:#dbeafe;color:#1e3a8a}
 .msg b{font-size:11px;display:block;margin-bottom:4px;letter-spacing:.5px;text-transform:uppercase}
 .msg p{font-size:15px;line-height:1.45;word-wrap:break-word;white-space:pre-wrap}
 .msg img{max-width:100%;border-radius:12px;margin-top:6px}
+.msg video{max-width:100%;width:260px;border-radius:12px;margin-top:6px;background:#000}
 .msg audio{width:200px;margin-top:4px}
 .msg small{font-size:10px;opacity:.7;display:block;margin-top:5px}
+.videoBadge{font-size:11px;background:rgba(0,0,0,.6);color:#fff;padding:3px 8px;border-radius:999px;display:inline-block;margin-top:4px}
 .adminRow{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
 .delBtn{background:#dc2626;color:#fff;border:none;font-size:11px;padding:5px 10px;border-radius:999px;cursor:pointer;font-weight:600}
 .blockBtn{background:#7c3aed;color:#fff;border:none;font-size:11px;padding:5px 10px;border-radius:999px;cursor:pointer;font-weight:600}
@@ -68,6 +69,7 @@ body:not(.light) .n-yellow{color:#e8d48a} body:not(.light) .n-red{color:#ff8a8a}
 .iconBtn{width:44px;height:44px;border-radius:50%;border:none;font-size:19px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 #sendBtn{background:linear-gradient(135deg,#f0d47a,#b9972e);box-shadow:0 4px 14px rgba(212,175,55,.4)}
 #photoBtn{background:var(--card);color:#b9972e;border:1px solid var(--border)}
+#videoBtn{background:var(--card);color:#b9972e;border:1px solid var(--border)}
 #voiceBtn{background:var(--card);color:var(--text);border:1px solid var(--border)}
 #aiBtn{background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff}
 #voiceBtn.rec{background:#fff;color:#dc2626}
@@ -100,17 +102,17 @@ body.light #privateModal,body.light #analyticsModal{background:rgba(0,0,0,.5)}
 <body>
 <div id="setup"><div class="card"><h2>MATAWI<span>.</span></h2><p>Welcome to the gold room.<br>Enter your name to continue.</p><input id="nameInput" placeholder="Your name e.g. Kihoro" maxlength="20"><input id="adminCodeInput" type="password" placeholder="Admin Code (optional)" maxlength="20"><button onclick="join()">Enter Chat →</button><div class="small">Members: leave Admin Code empty<br>Try: @raw ai hello • 1 Phone = 1 Account</div></div></div>
 
-<div id="privateModal"><div class="card"><h3>🔒 Private Room</h3><p id="privateModalText">Only people with your code can enter.<br>Talk freely here — photos + voice allowed.</p><button onclick="createPrivate()">+ Create New Private Room</button><input id="codeInput" placeholder="Enter code e.g. 4821" maxlength="10"><button class="secondary" onclick="joinPrivate()">Join With Code →</button><div id="myCodeBox"><p style="margin:0 0 6px">Share this code:</p><b id="myCodeText"></b></div><div id="adminRooms"></div><button class="secondary" onclick="closePrivate()">← Back to Public</button></div></div>
+<div id="privateModal"><div class="card"><h3>🔒 Private Room</h3><p id="privateModalText">Only people with your code can enter.<br>Talk freely here — photos + video + voice allowed.</p><button onclick="createPrivate()">+ Create New Private Room</button><input id="codeInput" placeholder="Enter code e.g. 4821" maxlength="10"><button class="secondary" onclick="joinPrivate()">Join With Code →</button><div id="myCodeBox"><p style="margin:0 0 6px">Share this code:</p><b id="myCodeText"></b></div><div id="adminRooms"></div><button class="secondary" onclick="closePrivate()">← Back to Public</button></div></div>
 
 <div id="analyticsModal"><div class="card"><h3>📊 MATAWI Analytics</h3><p>Live numbers for your marketing project</p><div class="statGrid"><div class="stat"><b id="statTotal">0</b><span>Total Messages</span></div><div class="stat"><b id="statReact">0</b><span>Total Reactions</span></div><div class="stat"><b id="statMembers">0</b><span>Members Joined</span></div><div class="stat"><b id="statPrivate">0</b><span>Private Rooms</span></div></div><div id="analyticsList">Loading...</div><div id="blockedList"></div><button onclick="loadAnalytics()">🔄 Refresh</button><button class="secondary" onclick="document.getElementById('analyticsModal').style.display='none'">Close</button></div></div>
 
 <header><div class="logo">💬</div><div><h1>MATAWI<span>.</span></h1><p id="roomLabel">Public Room • Announcements</p></div><div class="topBtns"><button class="topBtn" id="themeBtn" onclick="toggleTheme()">🌙</button><button class="topBtn" onclick="askAIButton()">🤖 AI</button><button class="topBtn" id="analyticsBtn" style="display:none" onclick="openAnalytics()">📊 Analytics</button></div></header>
 <div class="rooms"><button class="active" onclick="switchRoom('public',this)">🌍 Public</button><button onclick="switchRoom('general',this)">💬 General</button><button onclick="switchRoom('music',this)">🎵 Music</button><button onclick="switchRoom('sports',this)">⚽ Sports</button><button class="privateBtn" onclick="openPrivate()">🔒 Private</button></div>
-<div id="adminBanner">👑 You are ADMIN — Post + Delete + Block + Analytics + Enter Any Private Room</div>
+<div id="adminBanner">👑 You are ADMIN — Post + Video + Delete + Block + Analytics + Enter Any Private Room</div>
 <div id="blockedBanner">🚫 This DEVICE has been BLOCKED by Admin. Changing your name will NOT unblock you.</div>
-<div id="privateBanner">🔒 You are in Private Room <b id="privateCodeLabel"></b> • Talk freely here • <span onclick="leavePrivate()" style="text-decoration:underline;cursor:pointer">Leave</span></div>
+<div id="privateBanner">🔒 You are in Private Room <b id="privateCodeLabel"></b> • Talk freely here • Video Max 2 Mins • <span onclick="leavePrivate()" style="text-decoration:underline;cursor:pointer">Leave</span></div>
 <div id="chat"></div><div id="typing"></div>
-<div class="inputBar"><div class="inputBarInner"><button class="iconBtn" id="photoBtn" onclick="document.getElementById('file').click()">📷</button><input type="file" id="file" accept="image/*" hidden onchange="sendPhoto(this)"><input type="text" id="msgInput" placeholder="Type... or @raw ai for Monraw AI" autocomplete="off"><button class="iconBtn" id="aiBtn" onclick="askAIButton()">🤖</button><button class="iconBtn" id="voiceBtn" onclick="toggleVoice()">🎤</button><button class="iconBtn" id="sendBtn" onclick="sendMsg()">➤</button></div></div>
+<div class="inputBar"><div class="inputBarInner"><button class="iconBtn" id="photoBtn" onclick="document.getElementById('file').click()">📷</button><button class="iconBtn" id="videoBtn" onclick="document.getElementById('videoFile').click()">🎬</button><input type="file" id="file" accept="image/*" hidden onchange="sendPhoto(this)"><input type="file" id="videoFile" accept="video/*" hidden onchange="sendVideo(this)"><input type="text" id="msgInput" placeholder="Type... or @raw ai for Monraw AI" autocomplete="off"><button class="iconBtn" id="aiBtn" onclick="askAIButton()">🤖</button><button class="iconBtn" id="voiceBtn" onclick="toggleVoice()">🎤</button><button class="iconBtn" id="sendBtn" onclick="sendMsg()">➤</button></div></div>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyAuBTA5eEQ1vM6oVR6aVgUd7icdD62f33E",
@@ -124,7 +126,8 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 const ADMIN_CODE = "40483245Mm";
-// THEME - Light / Dark
+const MAX_VIDEO_SECONDS = 120; // 2 MINS
+const MAX_VIDEO_SIZE_MB = 25; // Firebase limit safety
 let savedTheme = localStorage.getItem('matawi_theme') || 'dark';
 if(savedTheme==='light'){ document.body.classList.add('light'); }
 function updateThemeBtn(){ document.getElementById('themeBtn').textContent = document.body.classList.contains('light') ? '☀️' : '🌙'; }
@@ -221,7 +224,7 @@ function askAIButton(){
 function getAIAnswer(q){
   q=q.toLowerCase();
   if(q.includes('hello')||q.includes('hi')||q.includes('hey')) return "Hey! 👋 Welcome to MATAWI — the gold room! I'm Monraw AI. Ask me about the project, private rooms, or how to join!";
-  if(q.includes('private')||q.includes('code')) return "🔒 Private Rooms: Tap 🔒 Private → Create Room → Share the 4-digit code with your friend. Only you + them + Admin can see that chat. Photos + voice allowed there!";
+  if(q.includes('private')||q.includes('code')) return "🔒 Private Rooms: Tap 🔒 Private → Create Room → Share the 4-digit code with your friend. Only you + them + Admin can see that chat. Photos + video + voice allowed there!";
   if(q.includes('admin')||q.includes('post')||q.includes('public')) return "🌍 Public is Announcements Only — only Admin can post there. Everyone else reacts ❤️🔥👍😂 or asks me with @raw ai. Want to talk? Go to a Private Room!";
   if(q.includes('project')||q.includes('marketing')||q.includes('matawi')||q.includes('about')) return "🔥 MATAWI is a digital marketing community by Mat! Public = announcements + reactions, Private Rooms = real talk. Stay active, react, and invite friends — big things coming!";
   if(q.includes('join')||q.includes('invite')||q.includes('link')) return "To invite: Share the MATAWI link + tell them to enter their name. No sign-up needed! For private chat, share your Private Room code.";
@@ -263,7 +266,10 @@ function showMsg(key,m){
   if(document.getElementById('msg-'+key)) return;
   let chat = document.getElementById('chat'); let div = document.createElement('div'); div.id='msg-'+key; let isMine = m.name === myName; div.className = 'msg' + (isMine ? ' mine' : '') + (m.isAI ? ' ai' : '');
   let color = getColorFor(m.name); let time = new Date(m.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); let content = '';
-  if(m.type === 'photo'){ content = `<img src="${m.text}">`; } else if(m.type === 'voice'){ content = `<audio controls src="${m.text}" style="width:200px"></audio>`; } else { content = `<p>${escapeHtml(m.text)}</p>`; }
+  if(m.type === 'photo'){ content = `<img src="${m.text}">`; }
+  else if(m.type === 'video'){ content = `<video controls preload="metadata" src="${m.text}"></video><br><span class="videoBadge">🎬 Video • ${m.duration ? Math.floor(m.duration/60)+':'+String(Math.floor(m.duration%60)).padStart(2,'0') : ''} / Max 2:00</span>`; }
+  else if(m.type === 'voice'){ content = `<audio controls src="${m.text}" style="width:200px"></audio>`; }
+  else { content = `<p>${escapeHtml(m.text)}</p>`; }
   let reactHTML=''; if(isPublicRoom()){ reactHTML=`<div class="reactions"><button class="reactBtn" onclick="react('${key}','❤️')">❤️ <span id="c-${key}-heart">0</span></button><button class="reactBtn" onclick="react('${key}','🔥')">🔥 <span id="c-${key}-fire">0</span></button><button class="reactBtn" onclick="react('${key}','👍')">👍 <span id="c-${key}-like">0</span></button><button class="reactBtn" onclick="react('${key}','😂')">😂 <span id="c-${key}-laugh">0</span></button></div>`; }
   let adminHTML = ''; if(isAdmin && m.name !== myName && !m.isAI){ adminHTML = `<div class="adminRow"><button class="delBtn" onclick="deleteMsg('${key}')">🗑️ Delete</button><button class="blockBtn" onclick="blockUser('${escapeHtml(m.name)}','${key}','${m.deviceId||''}')">🚫 Block Device</button></div>`; } else if(isAdmin){ adminHTML = `<div class="adminRow"><button class="delBtn" onclick="deleteMsg('${key}')">🗑️ Delete</button></div>`; }
   div.innerHTML = `<b class="${color}">${escapeHtml(m.name)} ${isMine?'(You)':''}</b>${content}<small>${time}</small>${reactHTML}${adminHTML}`;
@@ -275,6 +281,34 @@ function react(key,emoji){ if(isBlocked){ alert('🚫 You are blocked'); return;
 function escapeHtml(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,"\\'"); }
 function sendMsg(){ if(isBlocked){ alert('🚫 You have been blocked by Admin'); return; } let inp = document.getElementById('msgInput'); let txt = inp.value.trim(); if(!txt) return; if(isPublicRoom() && !isAdmin && !isAICommand(txt)){ alert('Only Admin can post in Public. Type @raw ai + question for AI, or React ❤️ or talk in Private!'); return; } db.ref('messages/' + currentRoom).push({ name: myName, text: txt, type: 'text', time: Date.now(), deviceId:deviceId }); inp.value=''; }
 function sendPhoto(input){ if(isBlocked){ alert('🚫 You are blocked'); input.value=''; return; } let file = input.files[0]; if(!file) return; if(isPublicRoom() && !isAdmin){ alert('Photos only in Private Rooms!'); input.value=''; return; } let reader = new FileReader(); reader.onload = e => { db.ref('messages/' + currentRoom).push({ name: myName, text: e.target.result, type: 'photo', time: Date.now(), deviceId:deviceId }); }; reader.readAsDataURL(file); input.value = ''; }
+// VIDEO - Admin anywhere, Members Private only, Max 2 mins
+function sendVideo(input){
+  if(isBlocked){ alert('🚫 You are blocked'); input.value=''; return; }
+  let file = input.files[0]; if(!file) return;
+  if(isPublicRoom() && !isAdmin){ alert('🎬 Videos only in Private Rooms for members!\nAdmin can send video anywhere.'); input.value=''; return; }
+  let sizeMB = file.size / (1024*1024);
+  if(sizeMB > MAX_VIDEO_SIZE_MB){ alert('🎬 Video too big! Max ~25MB.\nYour video: '+sizeMB.toFixed(1)+'MB\nTip: Record in lower quality / shorter clip.'); input.value=''; return; }
+  // Check duration BEFORE uploading
+  let tempUrl = URL.createObjectURL(file);
+  let v = document.createElement('video'); v.preload='metadata'; v.src=tempUrl;
+  v.onloadedmetadata = ()=>{
+    URL.revokeObjectURL(tempUrl);
+    let dur = v.duration;
+    if(!isFinite(dur) || dur > MAX_VIDEO_SECONDS){
+      alert('🎬 Video too long!\nYour video: '+Math.floor(dur/60)+':'+String(Math.floor(dur%60)).padStart(2,'0')+'\nMax allowed: 2:00\n\nPlease trim it to under 2 mins and try again.');
+      input.value=''; return;
+    }
+    document.getElementById('typing').textContent = '🎬 Uploading video... please wait';
+    let reader = new FileReader();
+    reader.onload = e => {
+      db.ref('messages/' + currentRoom).push({ name: myName, text: e.target.result, type: 'video', duration: Math.round(dur), time: Date.now(), deviceId:deviceId });
+      document.getElementById('typing').textContent = '';
+    };
+    reader.readAsDataURL(file);
+  };
+  v.onerror = ()=>{ alert('Could not read video. Try MP4 format.'); input.value=''; };
+  input.value = '';
+}
 async function toggleVoice(){ if(isBlocked){ alert('🚫 You are blocked'); return; } if(isPublicRoom() && !isAdmin){ alert('Voice only in Private Rooms!'); return; } let btn = document.getElementById('voiceBtn'); if(!isRec){ try{ let stream = await navigator.mediaDevices.getUserMedia({audio:true}); mediaRecorder = new MediaRecorder(stream); audioChunks = []; mediaRecorder.ondataavailable = e => audioChunks.push(e.data); mediaRecorder.onstop = ()=>{ let blob = new Blob(audioChunks, {type:'audio/webm'}); let reader = new FileReader(); reader.onload = e => { db.ref('messages/' + currentRoom).push({name:myName, text:e.target.result, type:'voice', time:Date.now(), deviceId:deviceId}); }; reader.readAsDataURL(blob); }; mediaRecorder.start(); isRec = true; btn.classList.add('rec'); btn.textContent = '⏹️'; document.getElementById('typing').textContent = '🔴 Recording... Tap again to send'; }catch(e){ alert('Mic permission needed'); } } else { mediaRecorder.stop(); isRec = false; btn.classList.remove('rec'); btn.textContent = '🎤'; document.getElementById('typing').textContent = ''; } }
 document.getElementById('msgInput').addEventListener('keydown', e=>{ if(e.key==='Enter') sendMsg(); });
 if(myName){
