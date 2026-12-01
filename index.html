@@ -1,153 +1,160 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Matawi-2 Chat</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Matawi 🌿</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0f1115;color:white}
-header{background:#1a1d24;padding:12px;text-align:center;font-weight:bold;font-size:20px}
-#rooms{display:flex;gap:6px;padding:10px;overflow-x:auto;background:#16181f}
-.roomBtn{padding:8px 14px;border-radius:20px;border:1px solid #333;background:#222;color:white;white-space:nowrap;cursor:pointer}
-.roomBtn.active{background:#5865F2;border-color:#5865F2}
-#chat{height:55vh;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.msg{background:#23262e;padding:8px 12px;border-radius:12px;max-width:85%}
-.msg b{color:#8ab4ff}
-.msg.admin b{color:#ffcc00}
-#inputBar{display:flex;gap:8px;padding:10px;background:#16181f;position:fixed;bottom:0;left:0;right:0}
-#msgInput{flex:1;padding:12px;border-radius:20px;border:none;outline:none;background:#2a2d36;color:white}
-#sendBtn{padding:12px 18px;border-radius:20px;border:none;background:#5865F2;color:white;font-weight:bold}
-#login{position:fixed;inset:0;background:#0f1115;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;z-index:99}
-#login input{padding:12px;width:90%;max-width:320px;border-radius:10px;border:none;outline:none}
-#login button{padding:12px 22px;border-radius:10px;border:none;background:#5865F2;color:white;font-weight:bold;width:90%;max-width:320px}
-.small{font-size:12px;color:#888;text-align:center}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0b0b0b;color:#fff;font-family:system-ui,Arial;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+header{padding:12px 14px 8px;background:#111;border-bottom:1px solid #222}
+h1{margin:0;font-size:22px}
+h1 span{color:#25D366}
+p.sub{margin:2px 0 0;color:#888;font-size:12px}
+#top{display:flex;gap:8px;padding:10px}
+#top input{flex:1;padding:12px;border-radius:999px;border:1px solid #333;background:#1a1a1a;color:#fff;outline:none}
+#top button{padding:12px 14px;border-radius:999px;border:0;background:#25D366;font-weight:800}
+#rooms{display:flex;gap:8px;padding:0 10px 10px}
+#rooms button{flex:1;padding:10px;border-radius:999px;border:0;background:#1e1e1e;color:#fff;font-weight:700}
+#rooms button.primary{background:#25D366;color:#000}
+#roomInfo{text-align:center;font-size:12px;color:#25D366;padding:0 0 6px;min-height:16px}
+#chat{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:80%;padding:10px 12px;border-radius:16px;background:#1e1e1e;line-height:1.4;font-size:15px}
+.msg.me{align-self:flex-end;background:#25D366;color:#000;border-bottom-right-radius:4px}
+.msg.ai{background:#2b1a0e;border:1px solid #FFD70033}
+.msg small{display:block;font-size:11px;opacity:.6;margin-bottom:2px}
+#inputBar{display:flex;gap:8px;padding:10px;background:#111;border-top:1px solid #222}
+#inputBar input{flex:1;padding:13px;border-radius:999px;border:1px solid #333;background:#1a1a1a;color:#fff;outline:none}
+#inputBar button{padding:13px 18px;border-radius:999px;border:0;background:#25D366;font-weight:800;font-size:16px}
+#hint{text-align:center;font-size:11px;color:#666;padding:4px}
 </style>
 </head>
 <body>
-<header>🌿 Matawi-2</header>
+<header><h1>Matawi <span>🌿</span></h1><p class="sub">Chat na marafiki • Private Rooms • Monraw AI</p></header>
+
+<div id="top">
+<input id="myName" placeholder="Jina lako... e.g Kihoro" maxlength="20">
+<button onclick="saveName()">Save</button>
+</div>
+
 <div id="rooms">
-<button class="roomBtn" onclick="switchRoom('public')">🌍 Public</button>
-<button class="roomBtn active" onclick="switchRoom('general')">💬 General</button>
-<button class="roomBtn" onclick="switchRoom('music')">🎵 Music</button>
-<button class="roomBtn" onclick="switchRoom('sports')">⚽ Sports</button>
-<button class="roomBtn" onclick="switchRoom('private')">🔒 Private</button>
+<button class="primary" onclick="createPrivate()">🔒 Create Private</button>
+<button onclick="joinPrivate()">➡️ Join Private</button>
+<button onclick="goPublic()">🌍 Public</button>
 </div>
+<div id="roomInfo">🌍 Uko Public Room — kila mtu anaona</div>
+
 <div id="chat"></div>
+
 <div id="inputBar">
-<input id="msgInput" placeholder="Type... or @raw ai for Monraw AI">
-<button id="sendBtn" onclick="sendMsg()">Send</button>
+<input id="text" placeholder="Andika ujumbe... au @raw kwa AI" onkeydown="if(event.key==='Enter') send()">
+<button onclick="send()">➤</button>
 </div>
+<div id="hint">Jaribu: @raw unda private room • @raw how to join • @raw nisaidie</div>
 
-<div id="login">
-<h2>🌿 Matawi-2</h2>
-<input id="nameInput" placeholder="Your name">
-<input id="codeInput" placeholder="Admin code (optional) - leave empty if not admin">
-<button onclick="joinChat()">Join Chat</button>
-<p class="small">General / Music / Sports = Open for everyone<br>Public = Admin announcements only<br>Private = Ask admin for code</p>
-</div>
-
+<script src="/socket.io/socket.io.js"></script>
 <script>
-const ADMIN_CODE = "40483245Mm";
-let myName = "";
-let isAdmin = false;
-let currentRoom = "general";
-let privateCode = localStorage.getItem("matawi_private_code") || "matawi123";
+var socket = null;
+try{ socket = io(); }catch(e){ socket = null; }
+var myName = localStorage.getItem('matawi_name') || '';
+var currentRoom = 'public';
+var myCode = '';
 
-// Load messages from localStorage
-function getMsgs(){ try{ return JSON.parse(localStorage.getItem("matawi_msgs")||"{}"); }catch(e){ return {}; } }
-function saveMsgs(m){ localStorage.setItem("matawi_msgs", JSON.stringify(m)); }
+document.getElementById('myName').value = myName;
 
-function joinChat(){
-  myName = document.getElementById("nameInput").value.trim();
-  if(!myName){ alert("Enter your name"); return; }
-  let code = document.getElementById("codeInput").value.trim();
-  isAdmin = (code === ADMIN_CODE);
-  document.getElementById("login").style.display = "none";
-  render();
+function saveName(){
+  myName = document.getElementById('myName').value.trim() || 'Guest';
+  localStorage.setItem('matawi_name', myName);
+  addMsg('Monraw AI', 'Sawa '+myName+'! Jina lako limesave ✅', true);
+}
+if(!myName){ myName = 'Guest'; }
+
+function addMsg(user, text, isAI){
+  var div = document.createElement('div');
+  div.className = 'msg' + (user===myName ? ' me' : '') + (isAI ? ' ai' : '');
+  div.innerHTML = '<small>'+user+'</small>'+text.replace(/\n/g,'<br>');
+  document.getElementById('chat').appendChild(div);
+  document.getElementById('chat').scrollTop = document.getElementById('chat').scrollHeight;
 }
 
-function switchRoom(room){
-  if(room === "private"){
-    let c = prompt("Enter Private Room Code:");
-    if(c === null) return;
-    if(c !== privateCode && !isAdmin){ alert("Wrong code! Ask admin."); return; }
-    if(isAdmin && c !== privateCode){ privateCode = c; localStorage.setItem("matawi_private_code", c); }
+// --- MONRAW AI - SMART, NOT A PARROT ---
+function monrawReply(rawText){
+  var q = rawText.replace(/@raw/gi,'').trim().toLowerCase();
+  var name = myName || 'rafiki';
+
+  if(q.includes('private') || q.includes('room') || q.includes('unda') || q.includes('create')){
+    var code = Math.random().toString(36).substring(2,7).toUpperCase();
+    currentRoom = code;
+    document.getElementById('roomInfo').textContent = '🔒 Uko Private Room: ' + code + ' — share hii code';
+    return "Sawa "+name+"! 🔒 Nimekuundia private room.\n\nCODE YAKO: "+code+"\n\nMpe rafiki yako hii code, aingie kwa 'Join Private' na aingize code. Mko pamoja sasa!";
   }
-  currentRoom = room;
-  document.querySelectorAll(".roomBtn").forEach(b=>b.classList.remove("active"));
-  // highlight
-  let btns = document.querySelectorAll(".roomBtn");
-  btns.forEach(b=>{ if(b.textContent.toLowerCase().includes(room)) b.classList.add("active"); });
-  render();
-}
-
-function render(){
-  let all = getMsgs();
-  let list = all[currentRoom] || [];
-  let chat = document.getElementById("chat");
-  chat.innerHTML = "";
-  if(list.length === 0){
-    chat.innerHTML = "<p class='small'>No messages yet in "+currentRoom+" - be the first!</p>";
+  if(q.includes('join') || q.includes('ingia') || q.includes('how to') || q.includes('jiunge')){
+    return "Kujiunga ni rahisi "+name+":\n1. Chukua CODE kutoka kwa rafiki yako\n2. Bonyeza 'Join Private' hapo juu\n3. Weka CODE — Done! Mko pamoja 🎉";
   }
-  list.forEach(m=>{
-    let div = document.createElement("div");
-    div.className = "msg" + (m.admin ? " admin" : "");
-    div.innerHTML = "<b>"+m.name+"</b><br>"+m.text;
-    chat.appendChild(div);
-  });
-  chat.scrollTop = chat.scrollHeight;
-  updateInputState();
-}
-
-// THE FIX - ONLY PUBLIC IS ADMIN-ONLY
-function updateInputState(){
-  let inp = document.getElementById("msgInput");
-  let btn = document.getElementById("sendBtn");
-  let locked = (currentRoom === "public" && !isAdmin);
-  if(locked){
-    inp.placeholder = "🔒 Only Admin posts here - Tap General to chat";
-    inp.disabled = true;
-    btn.disabled = true;
-    btn.style.opacity = "0.4";
-  } else {
-    inp.placeholder = "Type... or @raw ai for Monraw AI";
-    inp.disabled = false;
-    btn.disabled = false;
-    btn.style.opacity = "1";
+  if(q.includes('hello') || q.includes('hi') || q === '' || q.includes('mambo') || q.includes('sawa') || q.includes('poa')){
+    return "Sawa "+name+"! Niko hapa 😊\nUnaweza kuniambia:\n• '@raw unda private room'\n• '@raw how to join'\n• '@raw nisaidie'";
   }
+  if(q.includes('help') || q.includes('nisaidie') || q.includes('saidia')){
+    return "Niko hapa kukusaidia "+name+" 🙌\n• Kutengeneza room: '@raw unda private room'\n• Kujiunga: '@raw how to join'\n• Kuingia Public: Bonyeza 'Public' hapo juu";
+  }
+  if(q.includes('jina') || q.includes('name')){
+    return "Jina lako ni "+name+" ✅ Ukiwa unataka kubadilisha, andika juu hapo 'Jina lako' kisha Save.";
+  }
+  return "Nimekuelewa "+name+": '"+rawText.replace(/@raw/gi,'').trim()+"'.\nJaribu kuniambia '@raw unda private room' au '@raw how to join' — nitakusaidia haraka.";
 }
 
-function sendMsg(){
-  let inp = document.getElementById("msgInput");
-  let text = inp.value.trim();
+function createPrivate(){
+  var code = Math.random().toString(36).substring(2,7).toUpperCase();
+  currentRoom = code;
+  document.getElementById('roomInfo').textContent = '🔒 Private Room: ' + code + ' — share hii code na rafiki yako';
+  addMsg('Monraw AI', 'Sawa! Private room imeundwa 🔒\nCODE: ' + code + '\nMpe rafiki yako hii code.', true);
+  if(socket) socket.emit('join-room', code);
+}
+function joinPrivate(){
+  var code = prompt('Weka Private Room Code:');
+  if(!code) return;
+  code = code.trim().toUpperCase();
+  currentRoom = code;
+  document.getElementById('roomInfo').textContent = '🔒 Uko Private Room: ' + code;
+  addMsg('Monraw AI', 'Karibu! Umejiunga na Private Room ' + code + ' 🎉', true);
+  if(socket) socket.emit('join-room', code);
+}
+function goPublic(){
+  currentRoom = 'public';
+  document.getElementById('roomInfo').textContent = '🌍 Uko Public Room — kila mtu anaona';
+  addMsg('Monraw AI', 'Uko Public sasa 🌍', true);
+  if(socket) socket.emit('join-room', 'public');
+}
+
+function send(){
+  var input = document.getElementById('text');
+  var text = input.value.trim();
   if(!text) return;
-  // Block only Public for non-admin
-  if(currentRoom === "public" && !isAdmin){ alert("Only Admin can post in Public. Go to General."); return; }
-
-  // Simple AI reply
-  if(text.toLowerCase().includes("@raw")){
-    addMsg(text);
-    setTimeout(()=>{ addMsg("🤖 Monraw AI: Sawa "+myName+"! Niko hapa. Ulisema: "+text.replace(/@raw/gi,""), "Monraw AI", true); }, 600);
-    inp.value = "";
-    return;
+  if(!myName || myName==='Guest'){
+    var n = document.getElementById('myName').value.trim();
+    if(n){ myName = n; localStorage.setItem('matawi_name', myName); }
   }
-  addMsg(text);
-  inp.value = "";
+  addMsg(myName, text, false);
+  if(socket) socket.emit('message', { user: myName, text: text, room: currentRoom });
+  if(text.toLowerCase().includes('@raw')){
+    setTimeout(function(){ addMsg('Monraw AI', monrawReply(text), true); }, 400);
+  }
+  input.value = '';
+  input.focus();
 }
 
-function addMsg(text, name, admin){
-  let all = getMsgs();
-  if(!all[currentRoom]) all[currentRoom] = [];
-  all[currentRoom].push({name: name||myName, text: text, admin: admin||isAdmin, time: Date.now()});
-  saveMsgs(all);
-  render();
+if(socket){
+  socket.on('message', function(data){
+    if(data.user === myName) return;
+    if(data.room && data.room !== currentRoom) return;
+    addMsg(data.user, data.text, data.user==='Monraw AI');
+  });
 }
 
-document.getElementById("msgInput").addEventListener("keypress", function(e){ if(e.key==="Enter") sendMsg(); });
-
-// Sync across tabs
-window.addEventListener("storage", render);
-render();
+// Welcome message
+setTimeout(function(){
+  addMsg('Monraw AI', 'Karibu Matawi '+(myName||'rafiki')+'! 🌿\nAndika jina lako juu, kisha andika ujumbe.\nJaribu: @raw unda private room', true);
+}, 300);
 </script>
 </body>
 </html>
