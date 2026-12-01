@@ -4,34 +4,47 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MATAWI — Device Lock</title>
+<title>MATAWI — Light / Dark</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
+:root{
+  --bg:#0f0e0c; --header:#12100d; --card:#1c1913; --card2:#211e18; --input:#1e1b15; --input2:#12100d;
+  --text:#f5efe3; --muted:#a99a7a; --border:#2e2a22; --gold:#d4af37; --gold-light:#f0d47a; --msg-border:#2e2a22;
+}
+body.light{
+  --bg:#fdf8ec; --header:#ffffff; --card:#ffffff; --card2:#fff8e1; --input:#ffffff; --input2:#fdf8ec;
+  --text:#1c1705; --muted:#7a705a; --border:#e8d48a; --gold:#b9972e; --gold-light:#d4af37; --msg-border:#e8d48a;
+}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
-body{background:#0f0e0c;color:#f5efe3;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-header{background:linear-gradient(180deg,#1c1913 0%,#12100d 100%);padding:13px 16px 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(212,175,55,.4);position:relative}
+body{background:var(--bg);color:var(--text);height:100dvh;display:flex;flex-direction:column;overflow:hidden;transition:background .3s,color .3s}
+header{background:linear-gradient(180deg,var(--card) 0%,var(--header) 100%);padding:13px 16px 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(212,175,55,.4);position:relative}
 header::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#d4af37,transparent)}
 .logo{width:42px;height:42px;background:linear-gradient(135deg,#f0d47a,#b9972e);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 16px rgba(212,175,55,.35);flex-shrink:0}
-header h1{font-family:'Playfair Display',serif;font-size:22px;letter-spacing:3px;color:#f5e6b8;line-height:1}
+header h1{font-family:'Playfair Display',serif;font-size:22px;letter-spacing:3px;color:var(--text);line-height:1}
 header h1 span{color:#d4af37}
-header p{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#a99a7a;margin-top:3px}
+header p{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);margin-top:3px}
 .topBtns{margin-left:auto;display:flex;gap:6px}
-.topBtn{background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.4);color:#e8d48a;font-size:12px;padding:7px 10px;border-radius:999px;cursor:pointer;font-weight:600}
+.topBtn{background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.4);color:#b9972e;font-size:12px;padding:7px 10px;border-radius:999px;cursor:pointer;font-weight:600}
+body.light .topBtn{color:#7a5c00}
 .rooms{display:flex;gap:8px;padding:12px 14px 4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;max-width:900px;margin:0 auto;width:100%}
 .rooms::-webkit-scrollbar{display:none}
-.rooms button{border:1px solid #2e2a22;background:#1a1813;color:#cbbd9a;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer}
+.rooms button{border:1px solid var(--border);background:var(--card);color:var(--muted);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer}
 .rooms button.active{background:linear-gradient(135deg,#f0d47a,#b9972e);color:#1a1405;border-color:#e6c76a;box-shadow:0 4px 18px rgba(212,175,55,.35);font-weight:700}
-.rooms button.privateBtn{border-color:#d4af37;color:#f0d47a;background:rgba(212,175,55,.08)}
+.rooms button.privateBtn{border-color:#d4af37;color:#b9972e;background:rgba(212,175,55,.08)}
 #privateBanner{display:none;background:linear-gradient(90deg,#2a2205,#1a1605);border:1px solid rgba(212,175,55,.5);color:#f0d47a;font-size:12px;text-align:center;padding:8px 12px;margin:8px 14px 0;border-radius:12px;max-width:900px;align-self:center;width:calc(100% - 28px)}
+body.light #privateBanner{background:#fff8e1;color:#7a5c00}
 #adminBanner{display:none;background:#1a2a1a;border:1px solid #4ade80;color:#a7f3d0;font-size:12px;text-align:center;padding:8px;border-radius:12px;margin:8px 14px 0}
+body.light #adminBanner{background:#dcfce7;color:#166534}
 #blockedBanner{display:none;background:#3a0a0a;border:1px solid #dc2626;color:#fca5a5;font-size:12px;text-align:center;padding:8px;border-radius:12px;margin:8px 14px 0}
+body.light #blockedBanner{background:#fee2e2;color:#991b1b}
 #chat{flex:1;overflow-y:auto;padding:18px 14px 8px;display:flex;flex-direction:column;gap:14px;max-width:900px;margin:0 auto;width:100%;background:radial-gradient(600px 300px at 50% -50px,rgba(212,175,55,.10),transparent 70%)}
-.msg{max-width:85%;padding:11px 14px;border-radius:18px;background:#211e18;border:1px solid #2e2a22;align-self:flex-start;box-shadow:0 4px 16px rgba(0,0,0,.25);animation:fade .25s ease;position:relative}
+.msg{max-width:85%;padding:11px 14px;border-radius:18px;background:var(--card2);border:1px solid var(--msg-border);align-self:flex-start;box-shadow:0 4px 16px rgba(0,0,0,.15);animation:fade .25s ease;position:relative;color:var(--text)}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .msg.mine{align-self:flex-end;background:linear-gradient(135deg,#f0d47a,#c9a227);color:#1c1705;border:none;border-top-right-radius:6px}
-.msg.ai{background:#1e2a3a;border:1px solid #3b82f6;align-self:flex-start}
+.msg.ai{background:#1e2a3a;border:1px solid #3b82f6;align-self:flex-start;color:#fff}
+body.light .msg.ai{background:#dbeafe;color:#1e3a8a}
 .msg:not(.mine){border-top-left-radius:6px}
 .msg b{font-size:11px;display:block;margin-bottom:4px;letter-spacing:.5px;text-transform:uppercase}
 .msg p{font-size:15px;line-height:1.45;word-wrap:break-word;white-space:pre-wrap}
@@ -43,53 +56,55 @@ header p{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#a99
 .blockBtn{background:#7c3aed;color:#fff;border:none;font-size:11px;padding:5px 10px;border-radius:999px;cursor:pointer;font-weight:600}
 .mine .delBtn,.mine .blockBtn{background:rgba(0,0,0,.25)}
 .reactions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.reactBtn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:12px;padding:4px 9px;border-radius:999px;cursor:pointer}
+.reactBtn{background:rgba(128,128,128,.15);border:1px solid rgba(128,128,128,.3);color:var(--text);font-size:12px;padding:4px 9px;border-radius:999px;cursor:pointer}
 .mine .reactBtn{background:rgba(0,0,0,.15);border-color:rgba(0,0,0,.2);color:#1c1705}
-.n-yellow{color:#e8d48a}.n-red{color:#ff8a8a}.n-green{color:#7ee2a8}.n-blue{color:#7ec8ff}
+.n-yellow{color:#b9972e}.n-red{color:#dc2626}.n-green{color:#16a34a}.n-blue{color:#2563eb}
+body:not(.light) .n-yellow{color:#e8d48a} body:not(.light) .n-red{color:#ff8a8a} body:not(.light) .n-green{color:#7ee2a8} body:not(.light) .n-blue{color:#7ec8ff}
 .mine .n-yellow,.mine .n-red,.mine .n-green{color:#1c1705}
-#typing{padding:0 14px 6px;font-size:12px;color:#e8d48a;min-height:18px;max-width:900px;margin:0 auto;width:100%}
-.inputBar{display:flex;gap:8px;padding:12px;background:#14110d;border-top:1px solid rgba(212,175,55,.25);align-items:center}
+#typing{padding:0 14px 6px;font-size:12px;color:#b9972e;min-height:18px;max-width:900px;margin:0 auto;width:100%}
+.inputBar{display:flex;gap:8px;padding:12px;background:var(--header);border-top:1px solid rgba(212,175,55,.25);align-items:center}
 .inputBarInner{flex:1;display:flex;gap:8px;align-items:center;max-width:900px;margin:0 auto;width:100%}
-.inputBar input[type=text]{flex:1;background:#1e1b15;border:1px solid #332e24;color:#fff;padding:13px 16px;border-radius:999px;outline:none;font-size:15px}
+.inputBar input[type=text]{flex:1;background:var(--input);border:1px solid var(--border);color:var(--text);padding:13px 16px;border-radius:999px;outline:none;font-size:15px}
 .iconBtn{width:44px;height:44px;border-radius:50%;border:none;font-size:19px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 #sendBtn{background:linear-gradient(135deg,#f0d47a,#b9972e);box-shadow:0 4px 14px rgba(212,175,55,.4)}
-#photoBtn{background:#2a261e;color:#e8d48a;border:1px solid #332e24}
-#voiceBtn{background:#2a261e;color:#fff;border:1px solid #332e24}
+#photoBtn{background:var(--card);color:#b9972e;border:1px solid var(--border)}
+#voiceBtn{background:var(--card);color:var(--text);border:1px solid var(--border)}
 #aiBtn{background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff}
 #voiceBtn.rec{background:#fff;color:#dc2626}
-#setup,#privateModal,#analyticsModal{position:fixed;inset:0;background:#0f0e0c;background-image:radial-gradient(500px 300px at 50% 0%,rgba(212,175,55,.25),transparent 70%);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px}
+#setup,#privateModal,#analyticsModal{position:fixed;inset:0;background:var(--bg);background-image:radial-gradient(500px 300px at 50% 0%,rgba(212,175,55,.25),transparent 70%);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px}
 #privateModal,#analyticsModal{display:none;z-index:101;background:rgba(0,0,0,.88)}
-.card{background:rgba(28,25,19,.95);width:100%;max-width:400px;padding:28px 24px;border-radius:24px;text-align:center;border:1px solid rgba(212,175,55,.35);box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:90dvh;overflow-y:auto}
-.card h2{font-family:'Playfair Display',serif;font-size:38px;letter-spacing:5px;color:#f5e6b8}
+body.light #privateModal,body.light #analyticsModal{background:rgba(0,0,0,.5)}
+.card{background:var(--card);width:100%;max-width:400px;padding:28px 24px;border-radius:24px;text-align:center;border:1px solid rgba(212,175,55,.35);box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:90dvh;overflow-y:auto;color:var(--text)}
+.card h2{font-family:'Playfair Display',serif;font-size:38px;letter-spacing:5px;color:var(--text)}
 .card h2 span{color:#d4af37}
-.card h3{font-size:20px;margin-bottom:10px;color:#f5e6b8}
-.card p{color:#a99a7a;font-size:13px;margin:8px 0 18px;line-height:1.5}
-.card input{width:100%;padding:15px;border-radius:14px;border:1px solid #332e24;background:#12100d;color:#fff;font-size:16px;margin-bottom:12px;outline:none;text-align:center}
+.card h3{font-size:20px;margin-bottom:10px;color:var(--text)}
+.card p{color:var(--muted);font-size:13px;margin:8px 0 18px;line-height:1.5}
+.card input{width:100%;padding:15px;border-radius:14px;border:1px solid var(--border);background:var(--input2);color:var(--text);font-size:16px;margin-bottom:12px;outline:none;text-align:center}
 .card input:focus{border-color:#d4af37}
 .card button{width:100%;padding:15px;background:linear-gradient(135deg,#f0d47a,#b9972e);border:none;border-radius:14px;font-weight:700;font-size:16px;cursor:pointer;color:#1c1705;margin-bottom:10px}
-.card button.secondary{background:#2a261e;color:#e8d48a;border:1px solid #332e24}
-.small{font-size:11px;color:#6e6652;margin-top:16px}
+.card button.secondary{background:var(--card2);color:#b9972e;border:1px solid var(--border)}
+.small{font-size:11px;color:var(--muted);margin-top:16px}
 .statGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;margin:10px 0}
-.stat{background:#12100d;border:1px solid #332e24;border-radius:14px;padding:12px}
-.stat b{font-size:22px;color:#f0d47a;display:block}
-.stat span{font-size:11px;color:#a99a7a}
-#analyticsList,#blockedList{text-align:left;font-size:13px;line-height:1.6;color:#e8d48a;background:#12100d;border-radius:12px;padding:12px;margin-top:10px}
-.blockedItem{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #2e2a22}
+.stat{background:var(--input2);border:1px solid var(--border);border-radius:14px;padding:12px}
+.stat b{font-size:22px;color:#b9972e;display:block}
+.stat span{font-size:11px;color:var(--muted)}
+#analyticsList,#blockedList{text-align:left;font-size:13px;line-height:1.6;color:var(--text);background:var(--input2);border-radius:12px;padding:12px;margin-top:10px}
+.blockedItem{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)}
 .unblockBtn{background:#16a34a !important;color:#fff !important;padding:6px 10px !important;font-size:12px !important;width:auto !important;margin:0 !important}
-#myCodeBox{display:none;background:#12100d;border:1px dashed #d4af37;border-radius:14px;padding:14px;margin:10px 0}
-#myCodeBox b{font-size:26px;letter-spacing:4px;color:#f0d47a}
+#myCodeBox{display:none;background:var(--input2);border:1px dashed #d4af37;border-radius:14px;padding:14px;margin:10px 0}
+#myCodeBox b{font-size:26px;letter-spacing:4px;color:#b9972e}
 #adminRooms{margin-top:10px;text-align:left}
-.adminRoomBtn{display:flex;justify-content:space-between;align-items:center;width:100%;background:#12100d !important;color:#f0d47a !important;border:1px solid #332e24 !important;padding:10px 12px !important;font-size:13px !important}
+.adminRoomBtn{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--input2) !important;color:var(--text) !important;border:1px solid var(--border) !important;padding:10px 12px !important;font-size:13px !important}
 </style>
 </head>
 <body>
-<div id="setup"><div class="card"><h2>MATAWI<span>.</span></h2><p>Welcome to the gold room.<br>Enter your name to continue.</p><input id="nameInput" placeholder="Your name e.g. Kihoro" maxlength="20"><input id="adminCodeInput" type="password" placeholder="Admin Code (optional)" maxlength="20"><button onclick="join()">Enter Chat →</button><div class="small">1 Phone = 1 Account • No second login<br>Try: @raw ai hello</div></div></div>
+<div id="setup"><div class="card"><h2>MATAWI<span>.</span></h2><p>Welcome to the gold room.<br>Enter your name to continue.</p><input id="nameInput" placeholder="Your name e.g. Kihoro" maxlength="20"><input id="adminCodeInput" type="password" placeholder="Admin Code (optional)" maxlength="20"><button onclick="join()">Enter Chat →</button><div class="small">Members: leave Admin Code empty<br>Try: @raw ai hello • 1 Phone = 1 Account</div></div></div>
 
 <div id="privateModal"><div class="card"><h3>🔒 Private Room</h3><p id="privateModalText">Only people with your code can enter.<br>Talk freely here — photos + voice allowed.</p><button onclick="createPrivate()">+ Create New Private Room</button><input id="codeInput" placeholder="Enter code e.g. 4821" maxlength="10"><button class="secondary" onclick="joinPrivate()">Join With Code →</button><div id="myCodeBox"><p style="margin:0 0 6px">Share this code:</p><b id="myCodeText"></b></div><div id="adminRooms"></div><button class="secondary" onclick="closePrivate()">← Back to Public</button></div></div>
 
 <div id="analyticsModal"><div class="card"><h3>📊 MATAWI Analytics</h3><p>Live numbers for your marketing project</p><div class="statGrid"><div class="stat"><b id="statTotal">0</b><span>Total Messages</span></div><div class="stat"><b id="statReact">0</b><span>Total Reactions</span></div><div class="stat"><b id="statMembers">0</b><span>Members Joined</span></div><div class="stat"><b id="statPrivate">0</b><span>Private Rooms</span></div></div><div id="analyticsList">Loading...</div><div id="blockedList"></div><button onclick="loadAnalytics()">🔄 Refresh</button><button class="secondary" onclick="document.getElementById('analyticsModal').style.display='none'">Close</button></div></div>
 
-<header><div class="logo">💬</div><div><h1>MATAWI<span>.</span></h1><p id="roomLabel">Public Room • Announcements</p></div><div class="topBtns"><button class="topBtn" onclick="askAIButton()">🤖 AI</button><button class="topBtn" id="analyticsBtn" style="display:none" onclick="openAnalytics()">📊 Analytics</button></div></header>
+<header><div class="logo">💬</div><div><h1>MATAWI<span>.</span></h1><p id="roomLabel">Public Room • Announcements</p></div><div class="topBtns"><button class="topBtn" id="themeBtn" onclick="toggleTheme()">🌙</button><button class="topBtn" onclick="askAIButton()">🤖 AI</button><button class="topBtn" id="analyticsBtn" style="display:none" onclick="openAnalytics()">📊 Analytics</button></div></header>
 <div class="rooms"><button class="active" onclick="switchRoom('public',this)">🌍 Public</button><button onclick="switchRoom('general',this)">💬 General</button><button onclick="switchRoom('music',this)">🎵 Music</button><button onclick="switchRoom('sports',this)">⚽ Sports</button><button class="privateBtn" onclick="openPrivate()">🔒 Private</button></div>
 <div id="adminBanner">👑 You are ADMIN — Post + Delete + Block + Analytics + Enter Any Private Room</div>
 <div id="blockedBanner">🚫 This DEVICE has been BLOCKED by Admin. Changing your name will NOT unblock you.</div>
@@ -109,7 +124,17 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 const ADMIN_CODE = "40483245Mm";
-// DEVICE ID - Unique per phone/browser, saved forever, survives name change
+// THEME - Light / Dark
+let savedTheme = localStorage.getItem('matawi_theme') || 'dark';
+if(savedTheme==='light'){ document.body.classList.add('light'); }
+function updateThemeBtn(){ document.getElementById('themeBtn').textContent = document.body.classList.contains('light') ? '☀️' : '🌙'; }
+updateThemeBtn();
+function toggleTheme(){
+  document.body.classList.toggle('light');
+  let isLight = document.body.classList.contains('light');
+  localStorage.setItem('matawi_theme', isLight ? 'light' : 'dark');
+  updateThemeBtn();
+}
 let deviceId = localStorage.getItem('matawi_device');
 if(!deviceId){ deviceId = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2,9); localStorage.setItem('matawi_device', deviceId); }
 let myName = localStorage.getItem('matawi_name') || '';
@@ -125,14 +150,8 @@ function isPublicRoom(){ return ['public','general','music','sports'].includes(c
 function isAICommand(txt){ return txt.trim().toLowerCase().startsWith('@raw ai'); }
 function checkBlocked(){
   if(isAdmin) return;
-  // Check BOTH name-block AND device-block
-  db.ref('blocked_devices/'+deviceId).on('value', snap=>{
-    isBlocked = snap.exists();
-    document.getElementById('blockedBanner').style.display = isBlocked ? 'block' : 'none';
-  });
-  db.ref('blocked_users/'+safeKey(myName)).on('value', snap=>{
-    if(snap.exists()){ isBlocked=true; document.getElementById('blockedBanner').style.display='block'; }
-  });
+  db.ref('blocked_devices/'+deviceId).on('value', snap=>{ isBlocked = snap.exists(); document.getElementById('blockedBanner').style.display = isBlocked ? 'block' : 'none'; });
+  db.ref('blocked_users/'+safeKey(myName)).on('value', snap=>{ if(snap.exists()){ isBlocked=true; document.getElementById('blockedBanner').style.display='block'; } });
 }
 function updateInputState(){
   let inp=document.getElementById('msgInput');
@@ -142,11 +161,7 @@ function updateInputState(){
 function getColorFor(name){
   if(name==='Monraw AI 🤖') return 'n-blue';
   if(name === myName) return 'n-yellow';
-  if(!colorMap[name]){
-    let used = Object.values(colorMap);
-    if(!used.includes('n-red')) colorMap[name] = 'n-red';
-    else colorMap[name] = 'n-green';
-  }
+  if(!colorMap[name]){ let used = Object.values(colorMap); colorMap[name]= !used.includes('n-red')?'n-red':'n-green'; }
   return colorMap[name];
 }
 async function join(){
@@ -155,33 +170,23 @@ async function join(){
   let code = document.getElementById('adminCodeInput').value.trim();
   let isAdminLogin = (code === ADMIN_CODE);
   if(code!=='' && !isAdminLogin){ alert('Wrong admin code — joining as member'); }
-
-  // 1. CHECK IF THIS DEVICE IS BLOCKED (even with new name)
   let devBlock = await db.ref('blocked_devices/'+deviceId).once('value');
   if(devBlock.exists() && !isAdminLogin){ alert('🚫 This device is BLOCKED by Admin. Changing name will not help.'); return; }
-
-  // 2. ONE DEVICE = ONE NAME - Check if this phone already has a name
   let devSnap = await db.ref('devices/'+deviceId).once('value');
   if(devSnap.exists() && !isAdminLogin){
     let lockedName = devSnap.val().name;
     if(lockedName.toLowerCase() !== n.toLowerCase()){
-      alert('⚠️ This phone is already registered as "'+lockedName+'".\n\n1 Phone = 1 Account.\nYou cannot create a second login.\n\nJoining as '+lockedName+' instead.');
-      n = lockedName;
-      document.getElementById('nameInput').value = n;
+      alert('⚠️ This phone is already registered as "'+lockedName+'".\n\n1 Phone = 1 Account.\nJoining as '+lockedName+' instead.');
+      n = lockedName; document.getElementById('nameInput').value = n;
     }
   }
-  // 3. CHECK IF NAME IS ALREADY TAKEN BY ANOTHER DEVICE
   let nameSnap = await db.ref('names/'+safeKey(n)).once('value');
   if(nameSnap.exists() && nameSnap.val().deviceId !== deviceId && !isAdminLogin){
-    alert('⚠️ Name "'+n+'" is already taken on another phone.\nPlease use a different name.');
-    return;
+    alert('⚠️ Name "'+n+'" is already taken on another phone.\nPlease use a different name.'); return;
   }
-
   myName = n; localStorage.setItem('matawi_name', n);
-  // Lock this device to this name + lock this name to this device
   db.ref('devices/'+deviceId).set({name:n, lastSeen:Date.now()});
   db.ref('names/'+safeKey(n)).set({deviceId:deviceId, lastSeen:Date.now()});
-
   if(isAdminLogin){ isAdmin = true; localStorage.setItem('matawi_admin','1'); alert('👑 Welcome Admin!'); }
   else { isAdmin=false; localStorage.setItem('matawi_admin','0'); }
   if(isAdmin){ document.getElementById('adminBanner').style.display='block'; document.getElementById('analyticsBtn').style.display='block'; }
@@ -197,34 +202,20 @@ async function loadAnalytics(){
   let snap = await db.ref('messages').once('value');
   let data = snap.val()||{};
   let total=0, reacts=0, members=new Set(), perRoom='';
-  for(let room in data){
-    let msgs = data[room]; let count = Object.keys(msgs).length; total+=count;
-    perRoom+=`📁 <b>${room}</b>: ${count} messages<br>`;
-    for(let k in msgs){ let m=msgs[k]; if(m.name) members.add(m.name); if(m.reactions){ for(let e in m.reactions) reacts+=Object.keys(m.reactions[e]).length; } }
-  }
+  for(let room in data){ let msgs = data[room]; let count = Object.keys(msgs).length; total+=count; perRoom+=`📁 <b>${room}</b>: ${count} messages<br>`; for(let k in msgs){ let m=msgs[k]; if(m.name) members.add(m.name); if(m.reactions){ for(let e in m.reactions) reacts+=Object.keys(m.reactions[e]).length; } } }
   let privSnap = await db.ref('private_rooms_list').once('value');
   let privCount = privSnap.exists()?Object.keys(privSnap.val()).length:0;
-  document.getElementById('statTotal').textContent=total;
-  document.getElementById('statReact').textContent=reacts;
-  document.getElementById('statMembers').textContent=members.size;
-  document.getElementById('statPrivate').textContent=privCount;
+  document.getElementById('statTotal').textContent=total; document.getElementById('statReact').textContent=reacts; document.getElementById('statMembers').textContent=members.size; document.getElementById('statPrivate').textContent=privCount;
   document.getElementById('analyticsList').innerHTML=perRoom+`<br>👥 Members:<br>${[...members].join(', ')||'None yet'}`;
-  let bSnap = await db.ref('blocked_devices').once('value');
-  let bData = bSnap.val()||{};
-  let html = '<p style="margin:10px 0 6px">🚫 <b>Blocked Devices (Name + Device):</b></p>';
+  let bSnap = await db.ref('blocked_devices').once('value'); let bData = bSnap.val()||{};
+  let html = '<p style="margin:10px 0 6px">🚫 <b>Blocked Devices:</b></p>';
   if(Object.keys(bData).length===0) html+='No one blocked ✅';
-  else {
-    for(let k in bData){
-      let name = bData[k].name || k;
-      html+=`<div class="blockedItem"><span>🚫 ${name}</span><button class="unblockBtn" onclick="unblockDevice('${k}')">Unblock</button></div>`;
-    }
-  }
+  else { for(let k in bData){ let name = bData[k].name || k; html+=`<div class="blockedItem"><span>🚫 ${name}</span><button class="unblockBtn" onclick="unblockDevice('${k}')">Unblock</button></div>`; } }
   document.getElementById('blockedList').innerHTML = html;
 }
 function askAIButton(){
   if(isBlocked){ alert('🚫 You are blocked by Admin'); return; }
-  let q = prompt('🤖 Ask Monraw AI anything:','What is this project about?');
-  if(!q) return;
+  let q = prompt('🤖 Ask Monraw AI anything:','What is this project about?'); if(!q) return;
   db.ref('messages/' + currentRoom).push({name:myName, text:'@raw ai ' + q, type:'text', time:Date.now(), deviceId:deviceId});
 }
 function getAIAnswer(q){
@@ -240,148 +231,53 @@ function getAIAnswer(q){
 }
 function sendAIMessage(question){
   let clean = question.replace(/@raw ai/gi,'').trim() || question;
-  let answer = getAIAnswer(clean);
-  db.ref('messages/' + currentRoom).push({name:'Monraw AI 🤖', text:answer, type:'text', time:Date.now(), isAI:true, deviceId:'AI'});
+  db.ref('messages/' + currentRoom).push({name:'Monraw AI 🤖', text:getAIAnswer(clean), type:'text', time:Date.now(), isAI:true, deviceId:'AI'});
 }
-function deleteMsg(key){
-  if(!isAdmin){ alert('Only Admin can delete'); return; }
-  if(!confirm('🗑️ Delete this message for everyone?')) return;
-  db.ref('messages/' + currentRoom + '/' + key).remove();
-}
+function deleteMsg(key){ if(!isAdmin){ alert('Only Admin can delete'); return; } if(!confirm('🗑️ Delete this message for everyone?')) return; db.ref('messages/' + currentRoom + '/' + key).remove(); }
 function blockUser(userName, key, userDeviceId){
-  if(!isAdmin) return;
-  if(userName==='Monraw AI 🤖'){ alert('Cannot block AI'); return; }
+  if(!isAdmin) return; if(userName==='Monraw AI 🤖'){ alert('Cannot block AI'); return; }
   if(!confirm('🚫 Block '+userName+' + THEIR DEVICE?\n\nThey cannot rejoin even if they change name.')) return;
-  // Block BOTH name + device
   db.ref('blocked_users/'+safeKey(userName)).set({name:userName, blockedBy:myName, blockedAt:Date.now()});
-  if(userDeviceId && userDeviceId!=='AI'){
-    db.ref('blocked_devices/'+userDeviceId).set({name:userName, blockedBy:myName, blockedAt:Date.now()});
-  }
-  alert('🚫 '+userName+' + device blocked! Changing name will NOT help them.');
+  if(userDeviceId && userDeviceId!=='AI'){ db.ref('blocked_devices/'+userDeviceId).set({name:userName, blockedBy:myName, blockedAt:Date.now()}); }
+  alert('🚫 '+userName+' + device blocked!');
 }
 function unblockDevice(devId){
   if(!isAdmin) return;
-  db.ref('blocked_devices/'+devId).once('value', snap=>{
-    if(snap.exists()) db.ref('blocked_users/'+safeKey(snap.val().name)).remove();
-    db.ref('blocked_devices/'+devId).remove();
-    loadAnalytics();
-  });
+  db.ref('blocked_devices/'+devId).once('value', snap=>{ if(snap.exists()) db.ref('blocked_users/'+safeKey(snap.val().name)).remove(); db.ref('blocked_devices/'+devId).remove(); loadAnalytics(); });
 }
 function openPrivate(){
   document.getElementById('privateModal').style.display='flex';
-  if(isAdmin){
-    document.getElementById('privateModalText').innerHTML='👑 ADMIN VIEW — You can enter ANY private room.<br>All rooms created by members appear below:';
-    db.ref('private_rooms_list').once('value', snap=>{
-      let el=document.getElementById('adminRooms'); el.innerHTML='<p style="text-align:left;margin:10px 0 6px">📂 All Private Rooms:</p>';
-      if(!snap.exists()) el.innerHTML+='<p style="text-align:left">No rooms yet</p>';
-      snap.forEach(child=>{ let code=child.key; let b=document.createElement('button'); b.className='adminRoomBtn secondary'; b.innerHTML=`<span>🔒 Room ${code}</span><span>Enter →</span>`; b.onclick=()=>enterPrivate(code); el.appendChild(b); });
-    });
+  if(isAdmin){ document.getElementById('privateModalText').innerHTML='👑 ADMIN VIEW — You can enter ANY private room.<br>All rooms created by members appear below:';
+    db.ref('private_rooms_list').once('value', snap=>{ let el=document.getElementById('adminRooms'); el.innerHTML='<p style="text-align:left;margin:10px 0 6px">📂 All Private Rooms:</p>'; if(!snap.exists()) el.innerHTML+='<p style="text-align:left">No rooms yet</p>'; snap.forEach(child=>{ let code=child.key; let b=document.createElement('button'); b.className='adminRoomBtn secondary'; b.innerHTML=`<span>🔒 Room ${code}</span><span>Enter →</span>`; b.onclick=()=>enterPrivate(code); el.appendChild(b); }); });
   }
 }
 function closePrivate(){ document.getElementById('privateModal').style.display='none'; }
-function createPrivate(){
-  let code = String(Math.floor(1000 + Math.random()*9000));
-  db.ref('private_rooms_list/'+code).set({createdBy:myName,createdAt:Date.now()});
-  document.getElementById('myCodeBox').style.display='block';
-  document.getElementById('myCodeText').textContent = code;
-  setTimeout(()=>{ enterPrivate(code); }, 900);
-}
-function joinPrivate(){
-  let code = document.getElementById('codeInput').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(!code){ alert('Enter code'); return; }
-  enterPrivate(code);
-}
-function enterPrivate(code){
-  privateCode = code; currentRoom = 'private_' + code;
-  document.querySelectorAll('.rooms button').forEach(b=>b.classList.remove('active'));
-  document.getElementById('privateBanner').style.display='block';
-  document.getElementById('privateCodeLabel').textContent = code;
-  document.getElementById('roomLabel').textContent = '🔒 Private Room ' + code;
-  document.getElementById('chat').innerHTML = ''; colorMap = {}; closePrivate(); updateInputState(); listenRoom();
-}
+function createPrivate(){ let code = String(Math.floor(1000 + Math.random()*9000)); db.ref('private_rooms_list/'+code).set({createdBy:myName,createdAt:Date.now()}); document.getElementById('myCodeBox').style.display='block'; document.getElementById('myCodeText').textContent = code; setTimeout(()=>{ enterPrivate(code); }, 900); }
+function joinPrivate(){ let code = document.getElementById('codeInput').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''); if(!code){ alert('Enter code'); return; } enterPrivate(code); }
+function enterPrivate(code){ privateCode = code; currentRoom = 'private_' + code; document.querySelectorAll('.rooms button').forEach(b=>b.classList.remove('active')); document.getElementById('privateBanner').style.display='block'; document.getElementById('privateCodeLabel').textContent = code; document.getElementById('roomLabel').textContent = '🔒 Private Room ' + code; document.getElementById('chat').innerHTML = ''; colorMap = {}; closePrivate(); updateInputState(); listenRoom(); }
 function leavePrivate(){ privateCode=''; document.getElementById('privateBanner').style.display='none'; switchRoom('public', document.querySelector('.rooms button')); }
-function switchRoom(room, btn){
-  privateCode=''; document.getElementById('privateBanner').style.display='none'; currentRoom = room;
-  document.querySelectorAll('.rooms button').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active');
-  document.getElementById('roomLabel').textContent = room.charAt(0).toUpperCase()+room.slice(1)+' Room • '+(room==='public'?'Announcements':'Real-time');
-  document.getElementById('chat').innerHTML = ''; colorMap = {}; updateInputState(); listenRoom();
-}
+function switchRoom(room, btn){ privateCode=''; document.getElementById('privateBanner').style.display='none'; currentRoom = room; document.querySelectorAll('.rooms button').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); document.getElementById('roomLabel').textContent = room.charAt(0).toUpperCase()+room.slice(1)+' Room • '+(room==='public'?'Announcements':'Real-time'); document.getElementById('chat').innerHTML = ''; colorMap = {}; updateInputState(); listenRoom(); }
 let currentRef = null;
-function listenRoom(){
-  if(currentRef) currentRef.off();
-  currentRef = db.ref('messages/' + currentRoom);
-  currentRef.limitToLast(100).on('child_added', (snap)=>{ showMsg(snap.key, snap.val()); });
-  currentRef.on('child_changed', (snap)=>{ updateReactions(snap.key, snap.val()); });
-  currentRef.on('child_removed', (snap)=>{ let el=document.getElementById('msg-'+snap.key); if(el) el.remove(); });
-}
+function listenRoom(){ if(currentRef) currentRef.off(); currentRef = db.ref('messages/' + currentRoom); currentRef.limitToLast(100).on('child_added', (snap)=>{ showMsg(snap.key, snap.val()); }); currentRef.on('child_changed', (snap)=>{ updateReactions(snap.key, snap.val()); }); currentRef.on('child_removed', (snap)=>{ let el=document.getElementById('msg-'+snap.key); if(el) el.remove(); }); }
 function showMsg(key,m){
   if(document.getElementById('msg-'+key)) return;
-  let chat = document.getElementById('chat');
-  let div = document.createElement('div'); div.id='msg-'+key;
-  let isMine = m.name === myName;
-  div.className = 'msg' + (isMine ? ' mine' : '') + (m.isAI ? ' ai' : '');
-  let color = getColorFor(m.name);
-  let time = new Date(m.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-  let content = '';
-  if(m.type === 'photo'){ content = `<img src="${m.text}">`; }
-  else if(m.type === 'voice'){ content = `<audio controls src="${m.text}" style="width:200px"></audio>`; }
-  else { content = `<p>${escapeHtml(m.text)}</p>`; }
-  let reactHTML='';
-  if(isPublicRoom()){
-    reactHTML=`<div class="reactions"><button class="reactBtn" onclick="react('${key}','❤️')">❤️ <span id="c-${key}-heart">0</span></button><button class="reactBtn" onclick="react('${key}','🔥')">🔥 <span id="c-${key}-fire">0</span></button><button class="reactBtn" onclick="react('${key}','👍')">👍 <span id="c-${key}-like">0</span></button><button class="reactBtn" onclick="react('${key}','😂')">😂 <span id="c-${key}-laugh">0</span></button></div>`;
-  }
-  let adminHTML = '';
-  if(isAdmin && m.name !== myName && !m.isAI){
-    adminHTML = `<div class="adminRow"><button class="delBtn" onclick="deleteMsg('${key}')">🗑️ Delete</button><button class="blockBtn" onclick="blockUser('${escapeHtml(m.name)}','${key}','${m.deviceId||''}')">🚫 Block Device</button></div>`;
-  } else if(isAdmin){
-    adminHTML = `<div class="adminRow"><button class="delBtn" onclick="deleteMsg('${key}')">🗑️ Delete</button></div>`;
-  }
+  let chat = document.getElementById('chat'); let div = document.createElement('div'); div.id='msg-'+key; let isMine = m.name === myName; div.className = 'msg' + (isMine ? ' mine' : '') + (m.isAI ? ' ai' : '');
+  let color = getColorFor(m.name); let time = new Date(m.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); let content = '';
+  if(m.type === 'photo'){ content = `<img src="${m.text}">`; } else if(m.type === 'voice'){ content = `<audio controls src="${m.text}" style="width:200px"></audio>`; } else { content = `<p>${escapeHtml(m.text)}</p>`; }
+  let reactHTML=''; if(isPublicRoom()){ reactHTML=`<div class="reactions"><button class="reactBtn" onclick="react('${key}','❤️')">❤️ <span id="c-${key}-heart">0</span></button><button class="reactBtn" onclick="react('${key}','🔥')">🔥 <span id="c-${key}-fire">0</span></button><button class="reactBtn" onclick="react('${key}','👍')">👍 <span id="c-${key}-like">0</span></button><button class="reactBtn" onclick="react('${key}','😂')">😂 <span id="c-${key}-laugh">0</span></button></div>`; }
+  let adminHTML = ''; if(isAdmin && m.name !== myName && !m.isAI){ adminHTML = `<div class="adminRow"><button class="delBtn" onclick="deleteMsg('${key}')">🗑️ Delete</button><button class="blockBtn" onclick="blockUser('${escapeHtml(m.name)}','${key}','${m.deviceId||''}')">🚫 Block Device</button></div>`; } else if(isAdmin){ adminHTML = `<div class="adminRow"><button class="delBtn" onclick="deleteMsg('${key}')">🗑️ Delete</button></div>`; }
   div.innerHTML = `<b class="${color}">${escapeHtml(m.name)} ${isMine?'(You)':''}</b>${content}<small>${time}</small>${reactHTML}${adminHTML}`;
   chat.appendChild(div); if(m.reactions) updateReactions(key,m); chat.scrollTop = chat.scrollHeight;
-  if(m.text && typeof m.text==='string' && m.text.toLowerCase().includes('@raw ai') && !m.isAI){
-    document.getElementById('typing').textContent = '🤖 Monraw AI is typing...';
-    setTimeout(()=>{ document.getElementById('typing').textContent=''; sendAIMessage(m.text); }, 1000);
-  }
+  if(m.text && typeof m.text==='string' && m.text.toLowerCase().includes('@raw ai') && !m.isAI){ document.getElementById('typing').textContent = '🤖 Monraw AI is typing...'; setTimeout(()=>{ document.getElementById('typing').textContent=''; sendAIMessage(m.text); }, 1000); }
 }
-function updateReactions(key,m){
-  if(!m.reactions) return;
-  let map={'❤️':'heart','🔥':'fire','👍':'like','😂':'laugh'};
-  for(let emoji in map){ let el=document.getElementById(`c-${key}-${map[emoji]}`); if(el) el.textContent = m.reactions[emoji] ? Object.keys(m.reactions[emoji]).length : 0; }
-}
-function react(key,emoji){
-  if(isBlocked){ alert('🚫 You are blocked'); return; }
-  let safeName = myName.replace(/[.#$\[\]]/g,'_'); db.ref(`messages/${currentRoom}/${key}/reactions/${emoji}/${safeName}`).set(true);
-}
+function updateReactions(key,m){ if(!m.reactions) return; let map={'❤️':'heart','🔥':'fire','👍':'like','😂':'laugh'}; for(let emoji in map){ let el=document.getElementById(`c-${key}-${map[emoji]}`); if(el) el.textContent = m.reactions[emoji] ? Object.keys(m.reactions[emoji]).length : 0; } }
+function react(key,emoji){ if(isBlocked){ alert('🚫 You are blocked'); return; } let safeName = myName.replace(/[.#$\[\]]/g,'_'); db.ref(`messages/${currentRoom}/${key}/reactions/${emoji}/${safeName}`).set(true); }
 function escapeHtml(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,"\\'"); }
-function sendMsg(){
-  if(isBlocked){ alert('🚫 You have been blocked by Admin'); return; }
-  let inp = document.getElementById('msgInput'); let txt = inp.value.trim(); if(!txt) return;
-  if(isPublicRoom() && !isAdmin && !isAICommand(txt)){ alert('Only Admin can post in Public. Type @raw ai + question for AI, or React ❤️ or talk in Private!'); return; }
-  db.ref('messages/' + currentRoom).push({ name: myName, text: txt, type: 'text', time: Date.now(), deviceId:deviceId }); inp.value='';
-}
-function sendPhoto(input){
-  if(isBlocked){ alert('🚫 You are blocked'); input.value=''; return; }
-  let file = input.files[0]; if(!file) return;
-  if(isPublicRoom() && !isAdmin){ alert('Photos only in Private Rooms!'); input.value=''; return; }
-  let reader = new FileReader(); reader.onload = e => { db.ref('messages/' + currentRoom).push({ name: myName, text: e.target.result, type: 'photo', time: Date.now(), deviceId:deviceId }); }; reader.readAsDataURL(file); input.value = '';
-}
-async function toggleVoice(){
-  if(isBlocked){ alert('🚫 You are blocked'); return; }
-  if(isPublicRoom() && !isAdmin){ alert('Voice only in Private Rooms!'); return; }
-  let btn = document.getElementById('voiceBtn');
-  if(!isRec){
-    try{
-      let stream = await navigator.mediaDevices.getUserMedia({audio:true});
-      mediaRecorder = new MediaRecorder(stream); audioChunks = [];
-      mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-      mediaRecorder.onstop = ()=>{ let blob = new Blob(audioChunks, {type:'audio/webm'}); let reader = new FileReader(); reader.onload = e => { db.ref('messages/' + currentRoom).push({name:myName, text:e.target.result, type:'voice', time:Date.now(), deviceId:deviceId}); }; reader.readAsDataURL(blob); };
-      mediaRecorder.start(); isRec = true; btn.classList.add('rec'); btn.textContent = '⏹️'; document.getElementById('typing').textContent = '🔴 Recording... Tap again to send';
-    }catch(e){ alert('Mic permission needed'); }
-  } else { mediaRecorder.stop(); isRec = false; btn.classList.remove('rec'); btn.textContent = '🎤'; document.getElementById('typing').textContent = ''; }
-}
+function sendMsg(){ if(isBlocked){ alert('🚫 You have been blocked by Admin'); return; } let inp = document.getElementById('msgInput'); let txt = inp.value.trim(); if(!txt) return; if(isPublicRoom() && !isAdmin && !isAICommand(txt)){ alert('Only Admin can post in Public. Type @raw ai + question for AI, or React ❤️ or talk in Private!'); return; } db.ref('messages/' + currentRoom).push({ name: myName, text: txt, type: 'text', time: Date.now(), deviceId:deviceId }); inp.value=''; }
+function sendPhoto(input){ if(isBlocked){ alert('🚫 You are blocked'); input.value=''; return; } let file = input.files[0]; if(!file) return; if(isPublicRoom() && !isAdmin){ alert('Photos only in Private Rooms!'); input.value=''; return; } let reader = new FileReader(); reader.onload = e => { db.ref('messages/' + currentRoom).push({ name: myName, text: e.target.result, type: 'photo', time: Date.now(), deviceId:deviceId }); }; reader.readAsDataURL(file); input.value = ''; }
+async function toggleVoice(){ if(isBlocked){ alert('🚫 You are blocked'); return; } if(isPublicRoom() && !isAdmin){ alert('Voice only in Private Rooms!'); return; } let btn = document.getElementById('voiceBtn'); if(!isRec){ try{ let stream = await navigator.mediaDevices.getUserMedia({audio:true}); mediaRecorder = new MediaRecorder(stream); audioChunks = []; mediaRecorder.ondataavailable = e => audioChunks.push(e.data); mediaRecorder.onstop = ()=>{ let blob = new Blob(audioChunks, {type:'audio/webm'}); let reader = new FileReader(); reader.onload = e => { db.ref('messages/' + currentRoom).push({name:myName, text:e.target.result, type:'voice', time:Date.now(), deviceId:deviceId}); }; reader.readAsDataURL(blob); }; mediaRecorder.start(); isRec = true; btn.classList.add('rec'); btn.textContent = '⏹️'; document.getElementById('typing').textContent = '🔴 Recording... Tap again to send'; }catch(e){ alert('Mic permission needed'); } } else { mediaRecorder.stop(); isRec = false; btn.classList.remove('rec'); btn.textContent = '🎤'; document.getElementById('typing').textContent = ''; } }
 document.getElementById('msgInput').addEventListener('keydown', e=>{ if(e.key==='Enter') sendMsg(); });
 if(myName){
-  // Auto-login: check device block first
   db.ref('blocked_devices/'+deviceId).once('value', snap=>{
     if(snap.exists() && !isAdmin){ document.getElementById('setup').style.display='flex'; alert('🚫 This device is blocked'); return; }
     document.getElementById('setup').style.display = 'none';
