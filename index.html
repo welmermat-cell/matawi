@@ -133,6 +133,28 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 const ADMIN_CODE = "40483245Mm";
+// ===== FIX: UNLOCK GENERAL / MUSIC / SPORTS =====
+// Public = Admin only. General/Music/Sports = Everyone can post
+function fixRoomLock(){
+  let room = (window.currentRoom || "general").toLowerCase();
+  let input = document.querySelector('input[placeholder*="Type"], input[placeholder*="Message"], #messageInput, #msgInput');
+  let sendBtn = document.querySelector('button[onclick*="send"], #sendBtn');
+  
+  // Find the lock text element
+  let all = document.querySelectorAll('*');
+  all.forEach(el => {
+    if(el.textContent === "Only Admin posts here"){
+      // If we are in General/Music/Sports, hide the lock and show input
+      if(room === "general" || room === "music" || room === "sports"){
+        el.style.display = "none";
+        if(input) { input.style.display = ""; input.disabled = false; input.placeholder = "Type a message..."; }
+        if(sendBtn) sendBtn.style.display = "";
+      }
+    }
+  });
+}
+// Check every 1 second
+setInterval(fixRoomLock, 1000);
 // ===== MONRAW AI FIX - COPY PASTE THIS - DO NOT EDIT ANYTHING ELSE =====
 let lastAIReply = 0;
 
