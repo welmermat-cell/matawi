@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MATAWI — Classy Gold Chat</title>
+<title>MATAWI — Marketing Edition</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
@@ -21,12 +20,13 @@ header p{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#a99
 .live i{width:7px;height:7px;background:#4ade80;border-radius:50%;display:block;box-shadow:0 0 8px #4ade80}
 .rooms{display:flex;gap:8px;padding:12px 14px 4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;max-width:900px;margin:0 auto;width:100%}
 .rooms::-webkit-scrollbar{display:none}
-.rooms button{border:1px solid #2e2a22;background:#1a1813;color:#cbbd9a;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.rooms button{border:1px solid #2e2a22;background:#1a1813;color:#cbbd9a;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer}
 .rooms button.active{background:linear-gradient(135deg,#f0d47a,#b9972e);color:#1a1405;border-color:#e6c76a;box-shadow:0 4px 18px rgba(212,175,55,.35);font-weight:700}
 .rooms button.privateBtn{border-color:#d4af37;color:#f0d47a;background:rgba(212,175,55,.08)}
 #privateBanner{display:none;background:linear-gradient(90deg,#2a2205,#1a1605);border:1px solid rgba(212,175,55,.5);color:#f0d47a;font-size:12px;text-align:center;padding:8px 12px;margin:8px 14px 0;border-radius:12px;max-width:900px;align-self:center;width:calc(100% - 28px)}
+#adminBanner{display:none;background:#1a2a1a;border:1px solid #4ade80;color:#a7f3d0;font-size:12px;text-align:center;padding:8px;border-radius:12px;margin:8px 14px 0}
 #chat{flex:1;overflow-y:auto;padding:18px 14px 8px;display:flex;flex-direction:column;gap:14px;max-width:900px;margin:0 auto;width:100%;background:radial-gradient(600px 300px at 50% -50px,rgba(212,175,55,.10),transparent 70%)}
-.msg{max-width:82%;padding:11px 14px;border-radius:18px;background:#211e18;border:1px solid #2e2a22;align-self:flex-start;box-shadow:0 4px 16px rgba(0,0,0,.25);animation:fade .25s ease}
+.msg{max-width:85%;padding:11px 14px;border-radius:18px;background:#211e18;border:1px solid #2e2a22;align-self:flex-start;box-shadow:0 4px 16px rgba(0,0,0,.25);animation:fade .25s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .msg.mine{align-self:flex-end;background:linear-gradient(135deg,#f0d47a,#c9a227);color:#1c1705;border:none;border-top-right-radius:6px}
 .msg:not(.mine){border-top-left-radius:6px}
@@ -35,52 +35,60 @@ header p{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#a99
 .msg img{max-width:100%;border-radius:12px;margin-top:6px}
 .msg audio{width:200px;margin-top:4px}
 .msg small{font-size:10px;opacity:.7;display:block;margin-top:5px}
+.reactions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.reactBtn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:12px;padding:4px 9px;border-radius:999px;cursor:pointer}
+.mine .reactBtn{background:rgba(0,0,0,.15);border-color:rgba(0,0,0,.2);color:#1c1705}
+.reactBtn.active{background:#d4af37;color:#000;border-color:#d4af37;font-weight:700}
 .n-yellow{color:#e8d48a}.n-red{color:#ff8a8a}.n-green{color:#7ee2a8}
 .mine .n-yellow,.mine .n-red,.mine .n-green{color:#1c1705}
 #typing{padding:0 14px 6px;font-size:12px;color:#e8d48a;min-height:18px;max-width:900px;margin:0 auto;width:100%}
 .inputBar{display:flex;gap:8px;padding:12px;background:#14110d;border-top:1px solid rgba(212,175,55,.25);align-items:center}
 .inputBarInner{flex:1;display:flex;gap:8px;align-items:center;max-width:900px;margin:0 auto;width:100%}
 .inputBar input[type=text]{flex:1;background:#1e1b15;border:1px solid #332e24;color:#fff;padding:13px 16px;border-radius:999px;outline:none;font-size:15px}
-.inputBar input[type=text]:focus{border-color:#d4af37;box-shadow:0 0 0 3px rgba(212,175,55,.15)}
+.inputBar input[type=text]:disabled{background:#1a1813;color:#7a705a}
 .inputBar input[type=text]::placeholder{color:#7a705a}
 .iconBtn{width:44px;height:44px;border-radius:50%;border:none;font-size:19px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 #sendBtn{background:linear-gradient(135deg,#f0d47a,#b9972e);box-shadow:0 4px 14px rgba(212,175,55,.4)}
-#sendBtn:active{transform:scale(.92)}
+#sendBtn:disabled{opacity:.4}
 #photoBtn{background:#2a261e;color:#e8d48a;border:1px solid #332e24}
 #voiceBtn{background:#2a261e;color:#fff;border:1px solid #332e24}
 #voiceBtn.rec{background:#fff;color:#dc2626}
 #setup,#privateModal{position:fixed;inset:0;background:#0f0e0c;background-image:radial-gradient(500px 300px at 50% 0%,rgba(212,175,55,.25),transparent 70%);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px}
 #privateModal{display:none;z-index:101;background:rgba(0,0,0,.85)}
-.card{background:rgba(28,25,19,.95);width:100%;max-width:380px;padding:32px 26px;border-radius:24px;text-align:center;border:1px solid rgba(212,175,55,.35);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.card{background:rgba(28,25,19,.95);width:100%;max-width:380px;padding:32px 26px;border-radius:24px;text-align:center;border:1px solid rgba(212,175,55,.35);box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:90dvh;overflow-y:auto}
 .card h2{font-family:'Playfair Display',serif;font-size:40px;letter-spacing:5px;color:#f5e6b8}
 .card h2 span{color:#d4af37}
 .card h3{font-size:20px;margin-bottom:10px;color:#f5e6b8}
 .card p{color:#a99a7a;font-size:13px;margin:8px 0 18px;line-height:1.5}
-.card input{width:100%;padding:15px;border-radius:14px;border:1px solid #332e24;background:#12100d;color:#fff;font-size:16px;margin-bottom:12px;outline:none;text-align:center;letter-spacing:2px;text-transform:uppercase}
+.card input{width:100%;padding:15px;border-radius:14px;border:1px solid #332e24;background:#12100d;color:#fff;font-size:16px;margin-bottom:12px;outline:none;text-align:center}
 .card input:focus{border-color:#d4af37}
 .card button{width:100%;padding:15px;background:linear-gradient(135deg,#f0d47a,#b9972e);border:none;border-radius:14px;font-weight:700;font-size:16px;cursor:pointer;color:#1c1705;margin-bottom:10px}
 .card button.secondary{background:#2a261e;color:#e8d48a;border:1px solid #332e24}
 .small{font-size:11px;color:#6e6652;margin-top:16px}
 #myCodeBox{display:none;background:#12100d;border:1px dashed #d4af37;border-radius:14px;padding:14px;margin:10px 0}
 #myCodeBox b{font-size:26px;letter-spacing:4px;color:#f0d47a}
+#adminRooms{margin-top:10px;text-align:left}
+.adminRoomBtn{display:flex;justify-content:space-between;align-items:center;width:100%;background:#12100d !important;color:#f0d47a !important;border:1px solid #332e24 !important;padding:10px 12px !important;font-size:13px !important}
 </style>
 </head>
 <body>
-<div id="setup"><div class="card"><h2>MATAWI<span>.</span></h2><p>Welcome to the gold room.<br>Enter your name to continue.</p><input id="nameInput" placeholder="Your name e.g. Kihoro" maxlength="20"><button onclick="join()">Enter Chat →</button><div class="small">Private • No sign-up • Messages sync live</div></div></div>
+<div id="setup"><div class="card"><h2>MATAWI<span>.</span></h2><p>Welcome to the gold room.<br>Enter your name to continue.</p><input id="nameInput" placeholder="Your name e.g. Kihoro" maxlength="20"><input id="adminCodeInput" type="password" placeholder="Admin Code (optional - leave empty)" maxlength="20"><button onclick="join()">Enter Chat →</button><div class="small">Members: leave Admin Code empty<br>Private • Messages sync live</div></div></div>
 
 <div id="privateModal"><div class="card">
 <h3>🔒 Private Room</h3>
-<p>Only people with your code can enter.<br>No one else can see this chat.</p>
+<p id="privateModalText">Only people with your code can enter.<br>Talk freely here — photos + voice allowed.</p>
 <button onclick="createPrivate()">+ Create New Private Room</button>
 <input id="codeInput" placeholder="Enter code e.g. 4821" maxlength="10">
 <button class="secondary" onclick="joinPrivate()">Join With Code →</button>
 <div id="myCodeBox"><p style="margin:0 0 6px">Share this code:</p><b id="myCodeText"></b><p style="margin:8px 0 0;font-size:12px">Send it to your friend on WhatsApp!</p></div>
+<div id="adminRooms"></div>
 <button class="secondary" onclick="closePrivate()">← Back to Public</button>
 </div></div>
 
-<header><div class="logo">💬</div><div><h1>MATAWI<span>.</span></h1><p id="roomLabel">Public Room • Real-time</p></div><div class="live"><i></i>LIVE</div></header>
+<header><div class="logo">💬</div><div><h1>MATAWI<span>.</span></h1><p id="roomLabel">Public Room • Announcements</p></div><div class="live"><i></i>LIVE</div></header>
 <div class="rooms"><button class="active" onclick="switchRoom('public',this)">🌍 Public</button><button onclick="switchRoom('general',this)">💬 General</button><button onclick="switchRoom('music',this)">🎵 Music</button><button onclick="switchRoom('sports',this)">⚽ Sports</button><button class="privateBtn" onclick="openPrivate()">🔒 Private</button></div>
-<div id="privateBanner">🔒 You are in Private Room <b id="privateCodeLabel"></b> • <span onclick="leavePrivate()" style="text-decoration:underline;cursor:pointer">Leave</span></div>
+<div id="adminBanner">👑 You are ADMIN — You can post in Public + enter any Private Room</div>
+<div id="privateBanner">🔒 You are in Private Room <b id="privateCodeLabel"></b> • Talk freely here • <span onclick="leavePrivate()" style="text-decoration:underline;cursor:pointer">Leave</span></div>
 <div id="chat"></div><div id="typing"></div>
 <div class="inputBar"><div class="inputBarInner"><button class="iconBtn" id="photoBtn" onclick="document.getElementById('file').click()">📷</button><input type="file" id="file" accept="image/*" hidden onchange="sendPhoto(this)"><input type="text" id="msgInput" placeholder="Type a classy message..." autocomplete="off"><button class="iconBtn" id="voiceBtn" onclick="toggleVoice()">🎤</button><button class="iconBtn" id="sendBtn" onclick="sendMsg()">➤</button></div></div>
 <script>
@@ -95,12 +103,24 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
+const ADMIN_CODE = "40483245Mm";
 let myName = localStorage.getItem('matawi_name') || '';
+let isAdmin = localStorage.getItem('matawi_admin') === '1';
 let currentRoom = 'public';
 let privateCode = '';
 let colorMap = {};
 let mediaRecorder, audioChunks = [], isRec = false;
 if(myName){ document.getElementById('nameInput').value = myName; }
+function isPublicRoom(){ return currentRoom==='public' || currentRoom==='general' || currentRoom==='music' || currentRoom==='sports'; }
+function updateInputState(){
+  let inp=document.getElementById('msgInput');
+  let canTalk = isAdmin || !isPublicRoom();
+  inp.disabled = !canTalk;
+  document.getElementById('sendBtn').disabled = !canTalk;
+  document.getElementById('photoBtn').style.opacity = canTalk?1:.4;
+  document.getElementById('voiceBtn').style.opacity = canTalk?1:.4;
+  inp.placeholder = canTalk ? 'Type a classy message...' : '🔒 Only Admin can post here — React below + talk in Private 👇';
+}
 function getColorFor(name){
   if(name === myName) return 'n-yellow';
   if(!colorMap[name]){
@@ -113,18 +133,43 @@ function getColorFor(name){
 function join(){
   let n = document.getElementById('nameInput').value.trim();
   if(!n){ alert('Enter your name boss'); return; }
+  let code = document.getElementById('adminCodeInput').value.trim();
   myName = n; localStorage.setItem('matawi_name', n);
+  if(code === ADMIN_CODE){
+    isAdmin = true; localStorage.setItem('matawi_admin','1');
+    alert('👑 Welcome Admin!');
+  } else {
+    if(code !== ''){ alert('Wrong admin code — joining as member'); }
+    isAdmin = false; localStorage.setItem('matawi_admin','0');
+  }
+  if(isAdmin) document.getElementById('adminBanner').style.display='block';
   document.getElementById('setup').style.display = 'none';
-  listenRoom();
+  updateInputState(); listenRoom();
 }
-function openPrivate(){ document.getElementById('privateModal').style.display='flex'; }
+function openPrivate(){
+  document.getElementById('privateModal').style.display='flex';
+  if(isAdmin){
+    document.getElementById('privateModalText').innerHTML='👑 ADMIN VIEW — You can enter ANY private room.<br>All rooms created by members appear below:';
+    db.ref('private_rooms_list').once('value', snap=>{
+      let el=document.getElementById('adminRooms'); el.innerHTML='<p style="text-align:left;margin:10px 0 6px">📂 All Private Rooms:</p>';
+      if(!snap.exists()) el.innerHTML+='<p style="text-align:left">No rooms yet</p>';
+      snap.forEach(child=>{
+        let code=child.key;
+        let b=document.createElement('button'); b.className='adminRoomBtn secondary'; b.innerHTML=`<span>🔒 Room ${code}</span><span>Enter →</span>`;
+        b.onclick=()=>enterPrivate(code);
+        el.appendChild(b);
+      });
+    });
+  }
+}
 function closePrivate(){ document.getElementById('privateModal').style.display='none'; }
 function createPrivate(){
   let code = String(Math.floor(1000 + Math.random()*9000));
   privateCode = code;
+  db.ref('private_rooms_list/'+code).set({createdBy:myName,createdAt:Date.now()});
   document.getElementById('myCodeBox').style.display='block';
   document.getElementById('myCodeText').textContent = code;
-  setTimeout(()=>{ enterPrivate(code); }, 800);
+  setTimeout(()=>{ enterPrivate(code); }, 900);
 }
 function joinPrivate(){
   let code = document.getElementById('codeInput').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -132,16 +177,12 @@ function joinPrivate(){
   enterPrivate(code);
 }
 function enterPrivate(code){
-  privateCode = code;
-  currentRoom = 'private_' + code;
+  privateCode = code; currentRoom = 'private_' + code;
   document.querySelectorAll('.rooms button').forEach(b=>b.classList.remove('active'));
   document.getElementById('privateBanner').style.display='block';
   document.getElementById('privateCodeLabel').textContent = code;
   document.getElementById('roomLabel').textContent = '🔒 Private Room ' + code;
-  document.getElementById('chat').innerHTML = '';
-  colorMap = {};
-  closePrivate();
-  listenRoom();
+  document.getElementById('chat').innerHTML = ''; colorMap = {}; closePrivate(); updateInputState(); listenRoom();
 }
 function leavePrivate(){
   privateCode=''; document.getElementById('privateBanner').style.display='none';
@@ -152,20 +193,21 @@ function switchRoom(room, btn){
   currentRoom = room;
   document.querySelectorAll('.rooms button').forEach(b=>b.classList.remove('active'));
   if(btn) btn.classList.add('active');
-  document.getElementById('roomLabel').textContent = room.charAt(0).toUpperCase()+room.slice(1)+' Room • Real-time';
-  document.getElementById('chat').innerHTML = '';
-  colorMap = {};
-  listenRoom();
+  document.getElementById('roomLabel').textContent = room.charAt(0).toUpperCase()+room.slice(1)+' Room • '+(room==='public'?'Announcements':'Real-time');
+  document.getElementById('chat').innerHTML = ''; colorMap = {}; updateInputState(); listenRoom();
 }
 let currentRef = null;
 function listenRoom(){
   if(currentRef) currentRef.off();
   currentRef = db.ref('messages/' + currentRoom);
-  currentRef.limitToLast(100).on('child_added', (snap)=>{ showMsg(snap.val()); });
+  currentRef.limitToLast(100).on('child_added', (snap)=>{ showMsg(snap.key, snap.val()); });
+  currentRef.on('child_changed', (snap)=>{ updateReactions(snap.key, snap.val()); });
 }
-function showMsg(m){
+function showMsg(key,m){
+  if(document.getElementById('msg-'+key)) return;
   let chat = document.getElementById('chat');
   let div = document.createElement('div');
+  div.id='msg-'+key;
   let isMine = m.name === myName;
   div.className = 'msg' + (isMine ? ' mine' : '');
   let color = getColorFor(m.name);
@@ -174,25 +216,50 @@ function showMsg(m){
   if(m.type === 'photo'){ content = `<img src="${m.text}">`; }
   else if(m.type === 'voice'){ content = `<audio controls src="${m.text}" style="width:200px"></audio>`; }
   else { content = `<p>${escapeHtml(m.text)}</p>`; }
-  div.innerHTML = `<b class="${color}">${escapeHtml(m.name)} ${isMine?'(You)':''}</b>${content}<small>${time}</small>`;
+  let reactHTML='';
+  if(isPublicRoom()){
+    reactHTML=`<div class="reactions" id="react-${key}">
+      <button class="reactBtn" onclick="react('${key}','❤️')">❤️ <span id="c-${key}-heart">0</span></button>
+      <button class="reactBtn" onclick="react('${key}','🔥')">🔥 <span id="c-${key}-fire">0</span></button>
+      <button class="reactBtn" onclick="react('${key}','👍')">👍 <span id="c-${key}-like">0</span></button>
+      <button class="reactBtn" onclick="react('${key}','😂')">😂 <span id="c-${key}-laugh">0</span></button>
+    </div>`;
+  }
+  div.innerHTML = `<b class="${color}">${escapeHtml(m.name)} ${isMine?'(You)':''}</b>${content}<small>${time}</small>${reactHTML}`;
   chat.appendChild(div);
+  if(m.reactions) updateReactions(key,m);
   chat.scrollTop = chat.scrollHeight;
+}
+function updateReactions(key,m){
+  if(!m.reactions) return;
+  let map={'❤️':'heart','🔥':'fire','👍':'like','😂':'laugh'};
+  for(let emoji in map){
+    let el=document.getElementById(`c-${key}-${map[emoji]}`);
+    if(el) el.textContent = m.reactions[emoji] ? Object.keys(m.reactions[emoji]).length : 0;
+  }
+}
+function react(key,emoji){
+  let safeName = myName.replace(/[.#$\[\]]/g,'_');
+  db.ref(`messages/${currentRoom}/${key}/reactions/${emoji}/${safeName}`).set(true);
 }
 function escapeHtml(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function sendMsg(){
   let inp = document.getElementById('msgInput');
   let txt = inp.value.trim();
   if(!txt) return;
+  if(isPublicRoom() && !isAdmin){ alert('Only Admin can post in Public. React ❤️ or talk in Private!'); return; }
   db.ref('messages/' + currentRoom).push({ name: myName, text: txt, type: 'text', time: Date.now() });
   inp.value = '';
 }
 function sendPhoto(input){
   let file = input.files[0]; if(!file) return;
+  if(isPublicRoom() && !isAdmin){ alert('Photos only in Private Rooms!'); input.value=''; return; }
   let reader = new FileReader();
   reader.onload = e => { db.ref('messages/' + currentRoom).push({ name: myName, text: e.target.result, type: 'photo', time: Date.now() }); };
   reader.readAsDataURL(file); input.value = '';
 }
 async function toggleVoice(){
+  if(isPublicRoom() && !isAdmin){ alert('Voice only in Private Rooms!'); return; }
   let btn = document.getElementById('voiceBtn');
   if(!isRec){
     try{
@@ -215,7 +282,11 @@ async function toggleVoice(){
   }
 }
 document.getElementById('msgInput').addEventListener('keydown', e=>{ if(e.key==='Enter') sendMsg(); });
-if(myName){ document.getElementById('setup').style.display = 'none'; listenRoom(); }
+if(myName){
+  document.getElementById('setup').style.display = 'none';
+  if(isAdmin) document.getElementById('adminBanner').style.display='block';
+  updateInputState(); listenRoom();
+}
 </script>
 </body>
 </html>
