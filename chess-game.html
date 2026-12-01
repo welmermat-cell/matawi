@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matawi Chess</title>
+<style>
+body{background:#111;color:white;font-family:Arial;text-align:center;margin:0;padding:10px}
+h1{margin:5px} #board{display:grid;grid-template-columns:repeat(8,1fr);width:min(92vw,480px);margin:10px auto;border:3px solid #fff}
+.sq{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,7vw,44px);cursor:pointer}
+.light{background:#eeeed2;color:#000}.dark{background:#769656;color:#000}
+.sel{outline:4px solid yellow}.dot{outline:4px solid red}
+button{padding:12px 20px;font-size:16px;border-radius:10px;border:0;background:#25D366;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>♔ Matawi Chess ♚</h1>
+<p id="turn">White to move - Tap a piece, then tap where to go</p>
+<div id="board"></div>
+<button onclick="location.reload()">↻ New Game</button>
+<script>
+let board=[
+["♜","♞","♝","♛","♚","♝","♞","♜"],
+["♟","♟","♟","♟","♟","♟","♟","♟"],
+["","","","","","","",""],
+["","","","","","","",""],
+["","","","","","","",""],
+["","","","","","","",""],
+["♙","♙","♙","♙","♙","♙","♙","♙"],
+["♖","♘","♗","♕","♔","♗","♘","♖"]];
+let sel=null, turn='W';
+let white="♔♕♖♗♘♙", black="♚♛♜♝♞♟";
+function draw(){
+ let b=document.getElementById('board'); b.innerHTML='';
+ for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+  let d=document.createElement('div');
+  d.className='sq '+((r+c)%2==0?'light':'dark');
+  d.textContent=board[r][c];
+  if(sel && sel[0]==r && sel[1]==c) d.classList.add('sel');
+  d.onclick=()=>click(r,c);
+  b.appendChild(d);
+ }
+ document.getElementById('turn').textContent=(turn=='W'?'White':'Black')+' to move';
+}
+function isOwn(p){ return turn=='W' ? white.includes(p) : black.includes(p); }
+function isEnemy(p){ return turn=='W' ? black.includes(p) : white.includes(p); }
+function click(r,c){
+ let p=board[r][c];
+ if(sel){
+  let [sr,sc]=sel;
+  if(sr==r && sc==c){sel=null;draw();return;}
+  if(isOwn(p)){sel=[r,c];draw();return;}
+  board[r][c]=board[sr][sc]; board[sr][sc]='';
+  turn=turn=='W'?'B':'W'; sel=null; draw(); return;
+ }
+ if(isOwn(p)){sel=[r,c];draw();}
+}
+draw();
+</script>
+</body>
+</html>
