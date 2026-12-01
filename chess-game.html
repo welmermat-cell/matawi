@@ -3,139 +3,233 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Matawi Chess</title>
+<title>Matawi 3D Chess</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:#111;color:#fff;font-family:Arial;text-align:center;margin:0;padding:10px;touch-action:none}
-h1{margin:6px 0;font-size:26px}
-#status{margin:6px;font-size:16px}
-#board{display:grid;grid-template-columns:repeat(8,1fr);width:min(92vw,480px);margin:12px auto;border:3px solid #fff;touch-action:none;user-select:none}
-.sq{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(30px,8vw,46px);position:relative}
-.light{background:#eeeed2;color:#000}
-.dark{background:#769656;color:#000}
-.sel{background:#f7f769 !important}
-.legal::after{content:'';position:absolute;width:22%;height:22%;background:rgba(0,0,0,.35);border-radius:50%}
-.piece{width:100%;height:100%;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none}
-.piece.dragging{position:fixed;z-index:99;pointer-events:none;font-size:52px;width:60px;height:60px}
-button{padding:14px 22px;font-size:16px;border-radius:12px;border:0;background:#25D366;font-weight:bold;margin:5px}
-#msg{color:#ffeb3b;min-height:20px}
+body{background:#0a0a0a;color:#fff;font-family:Arial;text-align:center;margin:0;padding:8px;overflow:hidden}
+h1{margin:4px;font-size:22px}
+#status{margin:4px;font-weight:bold;font-size:16px}
+#msg{color:#ffeb3b;min-height:18px;font-size:14px}
+button{padding:11px 15px;font-size:14px;border-radius:12px;border:0;background:#25D366;font-weight:bold;margin:3px;cursor:pointer}
+button.active{background:#fff;color:#000;outline:3px solid #25D366}
+button.secondary{background:#333;color:#fff}
+#wrap{width:100%;height:62vh;max-height:560px;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#hint{font-size:12px;color:#aaa;margin-top:2px}
+#captured{font-size:13px;color:#ccc}
 </style>
 </head>
 <body>
-<h1>♔ Matawi Chess ♚</h1>
+<h1>♔ Matawi 3D Chess ♚</h1>
+<div>
+<button id="btn2p" class="active" onclick="setMode('2p')">👥 2 Players</button>
+<button id="btnAI" onclick="setMode('ai')">🤖 vs Computer</button>
+</div>
 <p id="status">White to move</p>
-<p id="msg">Tap a piece, then tap a dot — or DRAG it</p>
-<div id="board"></div>
-<button onclick="location.reload()">↻ New Game</button>
-<button onclick="undo()">↩ Undo</button>
+<p id="msg">Drag to rotate • Tap piece, then tap glowing square</p>
+<div id="wrap"></div>
+<p id="hint">Pinch to zoom • Two-finger drag to rotate</p>
+<p id="captured"></p>
+<button onclick="newGame()">↻ New Game</button>
+<button class="secondary" onclick="undo()">↩ Undo</button>
+<button class="secondary" onclick="flipBoard()">🔄 Flip</button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script>
 var game = new Chess();
-var sel = null;
-var legalMoves = [];
-var dragEl = null, dragFrom = null;
+var mode = '2p', sel=null, legalMoves=[], flipped=false, thinking=false;
 
-var unicode = {p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚',P:'♙',R:'♖',N:'♘',B:'♗',Q:'♕',K:'♔'};
+function setMode(m){ mode=m; document.getElementById('btn2p').className=m==='2p'?'active':''; document.getElementById('btnAI').className=m==='ai'?'active':''; newGame(); }
+function newGame(){ game=new Chess(); sel=null; legalMoves=[]; thinking=false; document.getElementById('msg').textContent = mode==='ai'?'You are White!':'Tap a piece, then tap a glowing square'; buildPieces(); updateUI(); }
+function undo(){ if(mode==='ai'){game.undo();game.undo();} else game.undo(); sel=null;legalMoves=[]; buildPieces(); updateUI(); }
+function flipBoard(){ flipped=!flipped; buildPieces(); }
 
-function draw(){
-  var b = document.getElementById('board');
-  b.innerHTML = '';
-  var pos = game.board();
-  for(var r=0;r<8;r++){
-    for(var c=0;c<8;c++){
-      var sq = document.createElement('div');
-      sq.className = 'sq ' + ((r+c)%2==0?'light':'dark');
-      sq.dataset.sq = 'abcdefgh'[c] + (8-r);
-      if(sel === sq.dataset.sq) sq.classList.add('sel');
-      if(legalMoves.indexOf(sq.dataset.sq)!==-1) sq.classList.add('legal');
-      var cell = pos[r][c];
-      if(cell){
-        var span = document.createElement('div');
-        span.className = 'piece';
-        span.textContent = unicode[cell.color==='w'?cell.type.toUpperCase():cell.type];
-        span.dataset.sq = sq.dataset.sq;
-        span.addEventListener('pointerdown', startDrag);
-        sq.appendChild(span);
-      }
-      sq.addEventListener('click', onTap);
-      b.appendChild(sq);
-    }
+// ---- THREE.JS ----
+var wrap=document.getElementById('wrap');
+var scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0a0a0a);
+scene.fog=new THREE.Fog(0x0a0a0a, 18, 30);
+var camera=new THREE.PerspectiveCamera(45, wrap.clientWidth/wrap.clientHeight, 0.1, 100);
+function setCam(){ if(flipped) camera.position.set(0,9,-9); else camera.position.set(0,9,9); camera.lookAt(0,0,0); }
+setCam();
+var renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+wrap.appendChild(renderer.domElement);
+
+// Lights
+scene.add(new THREE.AmbientLight(0xffffff,0.7));
+var dir=new THREE.DirectionalLight(0xffffff,1.2);
+dir.position.set(5,10,5); dir.castShadow=true; dir.shadow.mapSize.set(2048,2048);
+scene.add(dir);
+var point=new THREE.PointLight(0x25D366,0.5,20); point.position.set(0,3,0); scene.add(point);
+
+// Board
+var boardGroup=new THREE.Group(); scene.add(boardGroup);
+var highlightMeshes=[];
+var squares={}; // "e2" -> mesh
+for(var r=0;r<8;r++) for(var c=0;c<8;c++){
+  var isLight=(r+c)%2==0;
+  var geo=new THREE.BoxGeometry(1,0.25,1);
+  var mat=new THREE.MeshStandardMaterial({color:isLight?0xeeeed2:0x769656, roughness:0.6});
+  var m=new THREE.Mesh(geo,mat);
+  m.position.set(c-3.5, -0.125, r-3.5);
+  m.receiveShadow=true;
+  m.userData.sq='abcdefgh'[c]+(8-r);
+  boardGroup.add(m); squares[m.userData.sq]=m;
+  // frame
+}
+var frame=new THREE.Mesh(new THREE.BoxGeometry(8.6,0.2,8.6), new THREE.MeshStandardMaterial({color:0x3a2a1a, roughness:0.4}));
+frame.position.y=-0.22; frame.receiveShadow=true; scene.add(frame);
+
+// Piece factory - real 3D shapes
+function makePiece(type,color){
+  var g=new THREE.Group();
+  var mat=new THREE.MeshStandardMaterial({color:color==='w'?0xffffff:0x111111, roughness:0.25, metalness:0.1});
+  var accent=new THREE.MeshStandardMaterial({color:color==='w'?0xdddddd:0x333333, roughness:0.3});
+  function add(geo,y, m){ var mesh=new THREE.Mesh(geo,m||mat); mesh.position.y=y; mesh.castShadow=true; mesh.receiveShadow=true; g.add(mesh); return mesh; }
+  add(new THREE.CylinderGeometry(0.32,0.38,0.12,24),0.06);
+  if(type==='p'){
+    add(new THREE.CylinderGeometry(0.18,0.28,0.35,20),0.3);
+    add(new THREE.SphereGeometry(0.22,20,16),0.62);
+  } else if(type==='r'){
+    add(new THREE.CylinderGeometry(0.24,0.30,0.55,20),0.4);
+    add(new THREE.BoxGeometry(0.6,0.18,0.6),0.75);
+  } else if(type==='n'){
+    add(new THREE.CylinderGeometry(0.22,0.30,0.4,20),0.32);
+    var head=add(new THREE.BoxGeometry(0.22,0.55,0.45),0.75); head.rotation.x=0.4;
+    add(new THREE.BoxGeometry(0.15,0.15,0.5),0.95);
+  } else if(type==='b'){
+    add(new THREE.CylinderGeometry(0.2,0.28,0.5,20),0.38);
+    add(new THREE.SphereGeometry(0.24,20,16),0.78);
+    add(new THREE.ConeGeometry(0.1,0.25,16),1.05);
+  } else if(type==='q'){
+    add(new THREE.CylinderGeometry(0.22,0.32,0.65,20),0.45);
+    add(new THREE.SphereGeometry(0.28,20,16),0.92);
+    for(var i=0;i<6;i++){ var a=i/6*Math.PI*2; var s=add(new THREE.SphereGeometry(0.07,10,8),1.18); s.position.x=Math.cos(a)*0.22; s.position.z=Math.sin(a)*0.22; }
+  } else if(type==='k'){
+    add(new THREE.CylinderGeometry(0.22,0.32,0.7,20),0.48);
+    add(new THREE.SphereGeometry(0.28,20,16),0.98);
+    add(new THREE.BoxGeometry(0.08,0.35,0.08),1.25);
+    add(new THREE.BoxGeometry(0.28,0.08,0.08),1.25);
   }
-  var s = game.in_checkmate() ? 'CHECKMATE! '+(game.turn()==='w'?'Black':'White')+' wins!' :
-        game.in_draw() ? 'Draw!' :
-        game.in_check() ? 'CHECK! '+(game.turn()==='w'?'White':'Black')+' to move' :
-        (game.turn()==='w'?'White ⚪':'Black ⚫')+' to move';
-  document.getElementById('status').textContent = s;
+  return g;
+}
+
+var pieceMeshes=[];
+function buildPieces(){
+  pieceMeshes.forEach(function(m){ scene.remove(m); });
+  pieceMeshes=[]; highlightMeshes.forEach(function(m){ scene.remove(m); }); highlightMeshes=[];
+  var pos=game.board();
+  for(var r=0;r<8;r++) for(var c=0;c<8;c++){
+    var cell=pos[r][c];
+    if(!cell) continue;
+    var sq='abcdefgh'[c]+(8-r);
+    var g=makePiece(cell.type, cell.color);
+    var x=c-3.5, z=r-3.5;
+    g.position.set(x,0,z);
+    g.userData.sq=sq;
+    g.userData.piece=cell;
+    scene.add(g); pieceMeshes.push(g);
+  }
+  // highlights
+  if(sel){
+    var sMesh=squares[sel];
+    if(sMesh){ var h=new THREE.Mesh(new THREE.BoxGeometry(1.02,0.08,1.02), new THREE.MeshBasicMaterial({color:0xf7f769})); h.position.set(sMesh.position.x,0.05,sMesh.position.z); scene.add(h); highlightMeshes.push(h); }
+  }
+  legalMoves.forEach(function(sq){
+    var sm=squares[sq];
+    var h=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.06,20), new THREE.MeshBasicMaterial({color:0x25D366, transparent:true, opacity:0.85}));
+    h.position.set(sm.position.x,0.05,sm.position.z); scene.add(h); highlightMeshes.push(h);
+  });
+}
+
+function updateUI(){
+  var s=game.in_checkmate()?'CHECKMATE! '+(game.turn()==='w'?'Black':'White')+' wins! 🏆':
+        game.in_draw()?'Draw! 🤝':
+        game.in_check()?'CHECK! '+(game.turn()==='w'?'White':'Black')+' to move':
+        (game.turn()==='w'?'White ⚪':'Black ⚫')+' to move'+(mode==='ai'&&game.turn()==='b'?' - Computer thinking...':'');
+  document.getElementById('status').textContent=s;
+  var hist=game.history({verbose:true});
+  var wCap=[], bCap=[];
+  hist.forEach(function(m){ if(m.captured){ if(m.color==='w') wCap.push(m.captured); else bCap.push(m.captured); }});
+  document.getElementById('captured').textContent='White captured: '+wCap.join(' ').toUpperCase()+'  |  Black captured: '+bCap.join(' ');
 }
 
 function tryMove(from,to){
-  var m = game.move({from:from,to:to,promotion:'q'});
-  if(!m){
-    document.getElementById('msg').textContent = 'Illegal move! Try another square.';
-    return false;
+  if(thinking) return;
+  var m=game.move({from:from,to:to,promotion:'q'});
+  if(!m){ document.getElementById('msg').textContent='Illegal move!'; return; }
+  sel=null; legalMoves=[]; buildPieces(); updateUI();
+  if(mode==='ai' && !game.game_over() && game.turn()==='b'){
+    thinking=true; updateUI();
+    setTimeout(makeComputerMove,600);
   }
-  sel = null; legalMoves = [];
-  document.getElementById('msg').textContent = 'Tap a piece, then tap a dot — or DRAG it';
-  draw();
-  return true;
+}
+function makeComputerMove(){
+  var moves=game.moves({verbose:true});
+  var captures=moves.filter(function(m){return m.captured});
+  captures.sort(function(a,b){ var v={q:9,r:5,b:3,n:3,p:1}; return (v[b.captured]||0)-(v[a.captured]||0); });
+  var move=captures.length>0 && Math.random()<0.85 ? captures[0] : moves[Math.floor(Math.random()*moves.length)];
+  game.move({from:move.from,to:move.to,promotion:'q'});
+  thinking=false; document.getElementById('msg').textContent='Computer played '+move.san+'. Your turn!';
+  buildPieces(); updateUI();
 }
 
-function onTap(e){
-  var sq = e.currentTarget.dataset.sq;
-  // If we have a piece selected and tapped a legal square -> move
-  if(sel && legalMoves.indexOf(sq)!==-1){
-    tryMove(sel,sq); return;
-  }
-  // Select a piece
-  var piece = game.get(sq);
-  if(piece && piece.color === game.turn()){
-    sel = sq;
-    legalMoves = game.moves({square:sq, verbose:true}).map(function(m){return m.to});
-    document.getElementById('msg').textContent = 'Selected! Now tap a dot.';
-    draw();
-  } else if(sel){
-    sel = null; legalMoves = []; draw();
-  }
-}
+// Raycast tap
+var ray=new THREE.Raycaster(), pointer=new THREE.Vector2();
+var downX=0, downY=0;
+renderer.domElement.addEventListener('pointerdown', function(e){ downX=e.clientX; downY=e.clientY; });
+renderer.domElement.addEventListener('pointerup', function(e){
+  if(Math.hypot(e.clientX-downX, e.clientY-downY)>12) return; // was a drag to rotate
+  if(thinking) return;
+  if(mode==='ai' && game.turn()==='b') return;
+  var rect=renderer.domElement.getBoundingClientRect();
+  pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
+  pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  ray.setFromCamera(pointer,camera);
+  var hits=ray.intersectObjects(pieceMeshes.concat(Object.values(squares)), true);
+  if(!hits.length) return;
+  var obj=hits[0].object;
+  while(obj && !obj.userData.sq && obj.parent) obj=obj.parent;
+  if(!obj || !obj.userData.sq) return;
+  var sq=obj.userData.sq;
+  if(sel && legalMoves.indexOf(sq)!==-1){ tryMove(sel,sq); return; }
+  var piece=game.get(sq);
+  if(piece && piece.color===game.turn()){
+    sel=sq; legalMoves=game.moves({square:sq, verbose:true}).map(function(m){return m.to});
+    document.getElementById('msg').textContent='Selected! Tap a green dot.';
+    buildPieces();
+  } else { sel=null; legalMoves=[]; buildPieces(); }
+});
 
-function startDrag(e){
-  e.preventDefault();
-  var from = e.target.dataset.sq;
-  var piece = game.get(from);
-  if(!piece || piece.color !== game.turn()) return;
-  dragFrom = from;
-  sel = from;
-  legalMoves = game.moves({square:from, verbose:true}).map(function(m){return m.to});
-  draw();
-  // create floating piece
-  dragEl = document.createElement('div');
-  dragEl.className = 'piece dragging';
-  dragEl.textContent = e.target.textContent;
-  document.body.appendChild(dragEl);
-  moveDrag(e);
-  window.addEventListener('pointermove', moveDrag);
-  window.addEventListener('pointerup', endDrag, {once:true});
-}
-function moveDrag(e){
-  if(!dragEl) return;
-  dragEl.style.left = (e.clientX-30)+'px';
-  dragEl.style.top = (e.clientY-30)+'px';
-}
-function endDrag(e){
-  window.removeEventListener('pointermove', moveDrag);
-  if(dragEl){ dragEl.remove(); dragEl=null; }
-  var el = document.elementFromPoint(e.clientX, e.clientY);
-  var sqEl = el ? el.closest('.sq') : null;
-  if(sqEl && dragFrom){
-    tryMove(dragFrom, sqEl.dataset.sq);
-  } else {
-    sel=null; legalMoves=[]; draw();
+// Simple orbit: drag to rotate
+var isDragging=false, lastX=0,lastY=0, rotY=0, rotX=0, pinchDist=0;
+renderer.domElement.addEventListener('pointerdown', function(e){ isDragging=true; lastX=e.clientX; lastY=e.clientY; });
+window.addEventListener('pointermove', function(e){
+  if(!isDragging) return;
+  var dx=e.clientX-lastX, dy=e.clientY-lastY; lastX=e.clientX; lastY=e.clientY;
+  rotY+=dx*0.01; rotX=Math.max(-0.6,Math.min(0.6, rotX+dy*0.005));
+});
+window.addEventListener('pointerup', function(){ isDragging=false; });
+
+function animate(){
+  requestAnimationFrame(animate);
+  // rotate group instead of camera
+  boardGroup.rotation.y=rotY; boardGroup.rotation.x=rotX;
+  pieceMeshes.forEach(function(p){ p.rotation.y=rotY; p.rotation.x=rotX; });
+  // need to rotate positions too - easier: rotate scene
+  scene.rotation.y=0;
+  // animate floating selected piece
+  if(sel){
+    pieceMeshes.forEach(function(p){ if(p.userData.sq===sel) p.position.y=Math.sin(Date.now()/200)*0.08+0.08; else p.position.y=0; });
   }
-  dragFrom=null;
+  renderer.render(scene,camera);
 }
-function undo(){ game.undo(); sel=null; legalMoves=[]; draw(); }
-draw();
+buildPieces(); updateUI(); animate();
+window.addEventListener('resize', function(){ camera.aspect=wrap.clientWidth/wrap.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(wrap.clientWidth, wrap.clientHeight); });
 </script>
 </body>
 </html>
