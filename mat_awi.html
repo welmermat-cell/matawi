@@ -4,105 +4,117 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mat_awi 🍃 V3</title>
+<title>Mat_awi 🍃 V4</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#000;color:#fff;transition:.3s}
 body.light{background:#f2f2f2;color:#000}
-body.light .header{background:#fff;color:#000;border-color:#FFD400}
+body.light .header{background:#fff;color:#000}
 body.light .msg.theirs{background:#fff;color:#000;box-shadow:0 1px 3px #ccc}
-body.light #bar{background:#fff;border-color:#ddd}
+body.light #bar,body.light #profileBox,body.light #onlineBox{background:#fff;color:#000}
 body.light input{background:#eee;color:#000}
-.header{background:#000;padding:10px 15px;position:fixed;top:0;width:100%;border-bottom:2px solid #FFD400;z-index:10;display:flex;align-items:center;gap:10px}
-.avatar{width:42px;height:42px;background:#FFD400;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;cursor:pointer;flex-shrink:0}
+.header{background:#000;padding:10px 15px;position:fixed;top:0;width:100%;border-bottom:2px solid #FFD400;z-index:10;display:flex;align-items:center;gap:10px;cursor:pointer}
+.avatar{width:42px;height:42px;background:#FFD400;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;flex-shrink:0}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .header b{font-size:19px;color:#FFD400}
 .online{font-size:12px;color:#00ff88}
 #themeBtn{margin-left:auto;font-size:22px;cursor:pointer;background:none;border:none}
 #search{background:#222;border:none;color:#fff;padding:8px 12px;border-radius:20px;width:80px;outline:none}
-body.light #search{background:#eee;color:#000}
-#chat{margin-top:85px;margin-bottom:135px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:80%;padding:10px 14px;border-radius:18px;font-size:15px;position:relative;word-break:break-word;cursor:pointer;display:flex;gap:8px}
+#chat{margin-top:85px;margin-bottom:145px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:82%;padding:10px 14px;border-radius:18px;font-size:15px;position:relative;word-break:break-word;cursor:pointer;display:flex;gap:8px}
 .mine{align-self:flex-end;background:#FFD400;color:#000;border-bottom-right-radius:5px;flex-direction:row-reverse}
 .theirs{align-self:flex-start;background:#1a1a1a;color:#fff;border-bottom-left-radius:5px}
 .msgAvatar{width:32px;height:32px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:16px;overflow:hidden;flex-shrink:0}
 .msgAvatar img{width:100%;height:100%;object-fit:cover}
+.msg img.chatImg{max-width:220px;border-radius:12px;display:block;margin-top:5px}
+audio{max-width:200px;margin-top:5px}
 small{font-size:11px;opacity:.7;display:block;margin-bottom:2px}
 .time{font-size:10px;opacity:.6;text-align:right;margin-top:4px}
 .replyBox{font-size:12px;background:rgba(0,0,0,0.15);padding:6px;border-left:3px solid #000;border-radius:6px;margin-bottom:5px;opacity:.8}
-#typing{position:fixed;bottom:120px;left:15px;font-size:12px;color:#00ff88;display:none}
-#replyPreview{display:none;background:#111;padding:8px 12px;border-left:3px solid #FFD400;font-size:13px;position:fixed;bottom:88px;width:100%;z-index:5}
-#bar{position:fixed;bottom:0;width:100%;background:#111;padding:8px;box-sizing:border-box;border-top:1px solid #333}
+#typing{position:fixed;bottom:130px;left:15px;font-size:12px;color:#00ff88;display:none}
+#replyPreview{display:none;background:#111;padding:8px 12px;border-left:3px solid #FFD400;font-size:13px;position:fixed;bottom:98px;width:100%;z-index:5}
+#bar{position:fixed;bottom:0;width:100%;background:#111;padding:8px;border-top:1px solid #333}
 #row1{display:flex;gap:5px;margin-bottom:6px}
 #row1 span{background:#222;padding:7px 10px;border-radius:20px;cursor:pointer;font-size:16px}
-#row2{display:flex;gap:5px}
+#row2{display:flex;gap:5px;align-items:center}
 input{flex:1;padding:12px;border-radius:20px;border:1px solid #333;background:#222;color:#fff;outline:none}
 #name{max-width:80px}
+.iconBtn{background:#222;border:none;font-size:20px;padding:10px 12px;border-radius:50%;cursor:pointer;color:#fff}
+.iconBtn.rec{background:#ff3b30;color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
 button.sendBtn{background:#FFD400;border:none;padding:12px 16px;border-radius:20px;font-weight:bold;color:#000}
-#profileBox{display:none;position:fixed;top:70px;left:10px;right:10px;background:#222;color:#fff;padding:15px;border-radius:15px;z-index:20;text-align:center}
-body.light #profileBox{background:#fff;color:#000}
+#profileBox,#onlineBox{display:none;position:fixed;top:70px;left:10px;right:10px;background:#222;color:#fff;padding:15px;border-radius:15px;z-index:20;text-align:center}
 #profileBox span{font-size:30px;cursor:pointer;padding:5px}
+.onlineUser{display:flex;align-items:center;gap:10px;padding:8px;text-align:left;border-bottom:1px solid #333}
+.dot{width:10px;height:10px;background:#00ff88;border-radius:50%}
 </style>
 </head>
 <body>
-<div class="header">
-<div class="avatar" id="myAvatar" onclick="openProfile()">🍃</div>
-<div><b>Mat_awi 🍃</b><br><span class="online" id="onlineTxt">● Online - Mat_awi Live</span></div>
-<button id="themeBtn" onclick="toggleTheme()">🌙</button>
-<input id="search" placeholder="🔍 Search" oninput="load()">
+<div class="header" onclick="toggleOnline()">
+<div class="avatar" id="myAvatar" onclick="event.stopPropagation();openProfile()">🍃</div>
+<div><b>Mat_awi 🍃</b><br><span class="online" id="onlineTxt">● Online - Tap to see who is online</span></div>
+<button id="themeBtn" onclick="event.stopPropagation();toggleTheme()">🌙</button>
+<input id="search" placeholder="🔍 Search" oninput="load()" onclick="event.stopPropagation()">
 </div>
 
-<div id="profileBox">
-<b>Choose your profile photo</b><br><br>
-<span onclick="pickEmoji('😎')">😎</span><span onclick="pickEmoji('😍')">😍</span><span onclick="pickEmoji('🔥')">🔥</span><span onclick="pickEmoji('👦🏾')">👦🏾</span><span onclick="pickEmoji('👩🏾')">👩🏾</span><span onclick="pickEmoji('🦁')">🦁</span><span onclick="pickEmoji('🍃')">🍃</span><br><br>
-<input type="file" id="photoInput" accept="image/*" onchange="uploadPhoto(event)"><br><br>
-<button onclick="closeProfile()" style="background:#FFD400;border:none;padding:10px 20px;border-radius:20px;font-weight:bold">Done ✓</button>
-</div>
+<div id="profileBox"><b>Choose your profile photo</b><br><br><span onclick="pickEmoji('😎')">😎</span><span onclick="pickEmoji('😍')">😍</span><span onclick="pickEmoji('🔥')">🔥</span><span onclick="pickEmoji('👦🏾')">👦🏾</span><span onclick="pickEmoji('👩🏾')">👩🏾</span><span onclick="pickEmoji('🦁')">🦁</span><span onclick="pickEmoji('🍃')">🍃</span><br><br><input type="file" accept="image/*" onchange="uploadPhoto(event)"><br><br><button onclick="closeProfile()" style="background:#FFD400;border:none;padding:10px 20px;border-radius:20px;font-weight:bold">Done ✓</button></div>
+
+<div id="onlineBox"><b>🟢 Who is Online</b><div id="onlineList" style="margin-top:10px"></div><br><button onclick="closeOnline()" style="background:#FFD400;border:none;padding:10px 20px;border-radius:20px;font-weight:bold">Close</button></div>
 
 <div id="chat"></div>
 <div id="typing">✍️ Someone is typing...</div>
 <div id="replyPreview"><span id="replyText"></span> <span style="float:right;cursor:pointer" onclick="cancelReply()">✖️</span></div>
 <div id="bar">
 <div id="row1"><span onclick="addEmoji('😂')">😂</span><span onclick="addEmoji('🔥')">🔥</span><span onclick="addEmoji('❤️')">❤️</span><span onclick="addEmoji('🍃')">🍃</span><span onclick="addEmoji('😍')">😍</span><span onclick="addEmoji('👏')">👏</span><span onclick="addEmoji('💯')">💯</span></div>
-<div id="row2"><input id="name" placeholder="Your name"><input id="text" placeholder="Type a message..." onkeydown="if(event.key==='Enter')send()" oninput="showTyping()"><button class="sendBtn" onclick="send()">Send ➤</button></div>
+<div id="row2">
+<input id="name" placeholder="Your name">
+<input id="text" placeholder="Type a message..." onkeydown="if(event.key==='Enter')send()" oninput="showTyping()">
+<button class="iconBtn" onclick="document.getElementById('chatPhoto').click()">📷</button>
+<input type="file" id="chatPhoto" accept="image/*" style="display:none" onchange="sendPhoto(event)">
+<button class="iconBtn" id="micBtn" onclick="toggleVoice()">🎤</button>
+<button class="sendBtn" onclick="send()">Send ➤</button>
+</div>
+<div id="voiceHint" style="display:none;text-align:center;color:#ff3b30;font-size:13px;margin-top:5px">🔴 Recording... Tap 🎤 again to send</div>
 </div>
 <script>
-let myName = localStorage.getItem('matawi_name') || '';
-document.getElementById('name').value = myName;
-let replyTo = null; let allMsgs = [];
-let myAvatar = localStorage.getItem('matawi_avatar') || '🍃';
-let myAvatarIsImg = localStorage.getItem('matawi_avatar_img') || '';
-function renderMyAvatar(){ let el=document.getElementById('myAvatar'); el.innerHTML = myAvatarIsImg ? `<img src="${myAvatarIsImg}">` : myAvatar; }
-renderMyAvatar();
+let myName=localStorage.getItem('matawi_name')||''; document.getElementById('name').value=myName;
+let replyTo=null; let myAvatar=localStorage.getItem('matawi_avatar')||'🍃'; let myAvatarIsImg=localStorage.getItem('matawi_avatar_img')||'';
+let mediaRecorder=null; let audioChunks=[]; let isRecording=false;
+function renderMyAvatar(){ document.getElementById('myAvatar').innerHTML=myAvatarIsImg?`<img src="${myAvatarIsImg}">`:myAvatar; } renderMyAvatar();
 if(localStorage.getItem('matawi_theme')==='light'){ document.body.classList.add('light'); document.getElementById('themeBtn').innerText='☀️'; }
-function toggleTheme(){ let isLight=document.body.classList.toggle('light'); localStorage.setItem('matawi_theme', isLight?'light':'dark'); document.getElementById('themeBtn').innerText = isLight?'☀️':'🌙'; }
+function toggleTheme(){ let l=document.body.classList.toggle('light'); localStorage.setItem('matawi_theme',l?'light':'dark'); document.getElementById('themeBtn').innerText=l?'☀️':'🌙'; }
 function openProfile(){ document.getElementById('profileBox').style.display='block'; }
 function closeProfile(){ document.getElementById('profileBox').style.display='none'; }
 function pickEmoji(e){ myAvatar=e; myAvatarIsImg=''; localStorage.setItem('matawi_avatar',e); localStorage.removeItem('matawi_avatar_img'); renderMyAvatar(); closeProfile(); load(); }
 function uploadPhoto(ev){ let f=ev.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(){ myAvatarIsImg=r.result; localStorage.setItem('matawi_avatar_img',r.result); renderMyAvatar(); closeProfile(); load(); }; r.readAsDataURL(f); }
+function toggleOnline(){ document.getElementById('onlineBox').style.display='block'; renderOnline(); }
+function closeOnline(){ document.getElementById('onlineBox').style.display='none'; }
+let lastOnline=[];
+function renderOnline(){ let me=document.getElementById('name').value||'Guest'; let all=[me,...lastOnline]; let uniq=[...new Set(all)]; document.getElementById('onlineList').innerHTML=uniq.map(n=>`<div class="onlineUser"><div class="dot"></div><b>${n}</b><span style="margin-left:auto;font-size:12px;color:#00ff88">Online</span></div>`).join(''); document.getElementById('onlineTxt').innerText=`● ${uniq.length} Online - Tap to see`; }
 function addEmoji(e){ document.getElementById('text').value+=e; document.getElementById('text').focus(); }
 function showTyping(){ document.getElementById('typing').style.display='block'; setTimeout(()=>{document.getElementById('typing').style.display='none'},1500); }
 function setReply(n,t){ replyTo={name:n,text:t}; document.getElementById('replyPreview').style.display='block'; document.getElementById('replyText').innerText='Replying to '+n+': '+t; document.getElementById('text').focus(); }
 function cancelReply(){ replyTo=null; document.getElementById('replyPreview').style.display='none'; }
-async function load(){
-  let search=document.getElementById('search').value.toLowerCase();
-  let data=[]; try{ let r=await fetch('/messages'); data=await r.json(); }catch(e){ data=JSON.parse(localStorage.getItem('matawi_local')||'[]'); }
-  allMsgs=data; let cur=document.getElementById('name').value;
-  let filtered=data.filter(m=>!search||m.text.toLowerCase().includes(search)||m.name.toLowerCase().includes(search));
-  document.getElementById('chat').innerHTML=filtered.map((m,idx)=>{
-    let t=m.time?new Date(m.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';
-    let av = m.avatarImg ? `<img src="${m.avatarImg}">` : (m.avatar||'🍃');
-    let replyHtml=m.reply?`<div class="replyBox"><b>${m.reply.name}</b><br>${m.reply.text}</div>`:'';
-    return `<div class="msg ${m.name===cur?'mine':'theirs'}" onclick="setReply('${m.name}','${m.text.replace(/'/g,'')}')"><div class="msgAvatar">${av}</div><div><small>${m.name}</small>${replyHtml}${m.text}<div class="time">${t} ${m.name===cur?'✓✓':''}</div></div></div>`
-  }).join('');
-  window.scrollTo(0,document.body.scrollHeight);
+async function sendPhoto(ev){ let f=ev.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=async function(){ await sendMsg('',r.result,''); }; r.readAsDataURL(f); ev.target.value=''; }
+async function toggleVoice(){
+  if(!isRecording){
+    try{ let stream=await navigator.mediaDevices.getUserMedia({audio:true}); mediaRecorder=new MediaRecorder(stream); audioChunks=[]; mediaRecorder.ondataavailable=e=>audioChunks.push(e.data); mediaRecorder.onstop=async ()=>{ let blob=new Blob(audioChunks,{type:'audio/webm'}); let r=new FileReader(); r.onload=async ()=>{ await sendMsg('', '', r.result); }; r.readAsDataURL(blob); stream.getTracks().forEach(t=>t.stop()); }; mediaRecorder.start(); isRecording=true; document.getElementById('micBtn').classList.add('rec'); document.getElementById('voiceHint').style.display='block'; }
+    catch(e){ alert('Allow microphone to send voice notes 🎤'); }
+  } else { mediaRecorder.stop(); isRecording=false; document.getElementById('micBtn').classList.remove('rec'); document.getElementById('voiceHint').style.display='none'; }
 }
-async function send(){
-  let name=document.getElementById('name').value||'Guest'; localStorage.setItem('matawi_name',name);
-  let text=document.getElementById('text').value; if(!text) return;
-  let msg={name,text,time:Date.now(),reply:replyTo,avatar:myAvatar,avatarImg:myAvatarIsImg};
-  try{ await fetch('/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(msg)}); }catch(e){ let l=JSON.parse(localStorage.getItem('matawi_local')||'[]'); l.push(msg); localStorage.setItem('matawi_local',JSON.stringify(l)); }
-  document.getElementById('text').value=''; cancelReply(); load();
+async function sendMsg(text, image, audio){ let name=document.getElementById('name').value||'Guest'; localStorage.setItem('matawi_name',name); let msg={name,text:text|| (image?'📷 Photo': audio?'🎤 Voice note':''), time:Date.now(), reply:replyTo, avatar:myAvatar, avatarImg:myAvatarIsImg, image:image||'', audio:audio||''}; try{ await fetch('/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(msg)}); }catch(e){ let l=JSON.parse(localStorage.getItem('matawi_local')||'[]'); l.push(msg); localStorage.setItem('matawi_local',JSON.stringify(l)); } document.getElementById('text').value=''; cancelReply(); load(); }
+async function send(){ let t=document.getElementById('text').value; if(!t) return; await sendMsg(t,'',''); }
+async function load(){
+  let search=document.getElementById('search').value.toLowerCase(); let data=[]; try{ let r=await fetch('/messages'); data=await r.json(); }catch(e){ data=JSON.parse(localStorage.getItem('matawi_local')||'[]'); }
+  let now=Date.now(); lastOnline=[...new Set(data.filter(m=>now-m.time<300000).map(m=>m.name))]; renderOnline();
+  let cur=document.getElementById('name').value; let filtered=data.filter(m=>!search||(m.text||'').toLowerCase().includes(search)||m.name.toLowerCase().includes(search));
+  document.getElementById('chat').innerHTML=filtered.map(m=>{
+    let t=m.time?new Date(m.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';
+    let av=m.avatarImg?`<img src="${m.avatarImg}">`:(m.avatar||'🍃');
+    let replyHtml=m.reply?`<div class="replyBox"><b>${m.reply.name}</b><br>${m.reply.text}</div>`:'';
+    let media=''; if(m.image) media=`<img class="chatImg" src="${m.image}">`; if(m.audio) media=`<audio controls src="${m.audio}"></audio>`;
+    return `<div class="msg ${m.name===cur?'mine':'theirs'}" onclick="setReply('${m.name}','${(m.text||'').replace(/'/g,'')}')"><div class="msgAvatar">${av}</div><div><small>${m.name}</small>${replyHtml}${m.text||''}${media}<div class="time">${t} ${m.name===cur?'✓✓':''}</div></div></div>`
+  }).join(''); window.scrollTo(0,document.body.scrollHeight);
 }
 setInterval(load,2000); load();
 </script>
