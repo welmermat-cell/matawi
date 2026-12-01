@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -6,40 +7,48 @@
 <title>Mat_awi by Mat 🍃</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#0b0b0b;color:#fff}
-body.light{background:#f5f5f5;color:#111}
-body.light .header,body.light #topBar,body.light #storiesBar,body.light #bar{background:#fff;color:#111}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#000;color:#fff;background-image:url('bg.jpg');background-size:cover;background-position:center;background-attachment:fixed}
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.55);z-index:-1}
+body.light{background:#f5f5f5;color:#111;background-image:url('bg.jpg')}
+body.light::before{background:rgba(255,255,255,0.75)}
+body.light .header,body.light #topBar,body.light #storiesBar,body.light #bar{background:rgba(255,255,255,0.92);color:#111}
 body.light .msg.theirs{background:#fff;color:#111;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 body.light input{background:#eee;color:#111}
-.header{position:fixed;top:0;left:0;width:100%;height:60px;background:#0b0b0b;padding:8px 14px;display:flex;align-items:center;gap:10px;z-index:20;border-bottom:1px solid #222}
+.header{position:fixed;top:0;left:0;width:100%;height:60px;background:rgba(11,11,11,0.92);padding:8px 14px;display:flex;align-items:center;gap:10px;z-index:20;border-bottom:1px solid #222;backdrop-filter:blur(10px)}
 .logo{width:40px;height:40px;background:#FFD400;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;flex-shrink:0}
 .logo img{width:100%;height:100%;object-fit:cover}
 .header b{font-size:18px;color:#FFD400;line-height:1.1}
-.header small{font-size:10px;color:#888;font-weight:normal}
+.header small{font-size:10px;color:#aaa;font-weight:normal}
 #themeBtn{margin-left:auto;background:none;border:none;font-size:22px;cursor:pointer}
 #searchBtn{background:#222;border:none;color:#fff;width:38px;height:38px;border-radius:50%;font-size:17px;cursor:pointer;flex-shrink:0}
 body.light #searchBtn{background:#eee;color:#111}
-#topBar{position:fixed;top:60px;left:0;width:100%;background:#0b0b0b;padding:10px 14px 8px;z-index:19;border-bottom:1px solid #222}
+#topBar{position:fixed;top:60px;left:0;width:100%;background:rgba(11,11,11,0.92);padding:10px 14px 8px;z-index:19;border-bottom:1px solid #222;backdrop-filter:blur(10px)}
 #roomPills{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;padding-right:14px;scrollbar-width:none}
 #roomPills::-webkit-scrollbar{display:none}
 .pill{flex-shrink:0;border:none;padding:9px 15px;border-radius:20px;font-weight:600;font-size:13px;cursor:pointer;background:#1e1e1e;color:#ccc;white-space:nowrap}
 .pill.active{background:#FFD400;color:#000}
 .pill.public.active{background:#00e676;color:#000}
 .pill.admin.active{background:#ff3b30;color:#fff}
-#roomInfo{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:12px;color:#888}
+#roomInfo{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:12px;color:#aaa}
 #roomInfo b{color:#00e676}
-#menuBtn{background:none;border:none;color:#888;font-size:16px;cursor:pointer}
-#storiesBar{position:fixed;top:132px;left:0;width:100%;background:#0b0b0b;padding:10px 14px 12px;display:flex;gap:14px;overflow-x:auto;z-index:18;border-bottom:1px solid #222}
-body.light #storiesBar{border-color:#eee}
+#menuBtn{background:none;border:none;color:#aaa;font-size:16px;cursor:pointer}
+#storiesBar{position:fixed;top:132px;left:0;width:100%;background:rgba(11,11,11,0.92);padding:10px 14px 12px;display:flex;gap:14px;overflow-x:auto;z-index:18;border-bottom:1px solid #222;backdrop-filter:blur(10px)}
 .story{flex-shrink:0;text-align:center;width:56px;cursor:pointer}
 .storyCircle{width:50px;height:50px;border-radius:50%;border:2px solid #FFD400;padding:2px;overflow:hidden;margin:0 auto;background:#222;display:flex;align-items:center;justify-content:center;font-size:22px}
 .storyCircle img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .storyCircle.mine{border-color:#00e676;border-style:dashed}
-.story span{font-size:11px;display:block;margin-top:4px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.story span{font-size:11px;display:block;margin-top:4px;color:#ccc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #chat{margin-top:222px;margin-bottom:130px;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:200px}
+.welcomeCard{background:rgba(0,0,0,0.75);border:1px solid #FFD400;border-radius:20px;padding:20px;text-align:center;margin:10px 0;backdrop-filter:blur(10px)}
+body.light .welcomeCard{background:rgba(255,255,255,0.9)}
+.welcomeCard h2{color:#FFD400;margin:5px 0}
+.welcomeCard p{font-size:14px;line-height:1.5;color:#ddd}
+body.light .welcomeCard p{color:#333}
+.welcomeCard .roomLine{font-size:13px;text-align:left;background:rgba(255,255,255,0.08);padding:10px;border-radius:12px;margin-top:10px}
+body.light .welcomeCard .roomLine{background:#f0f0f0}
 .msg{max-width:82%;padding:10px 13px;border-radius:18px;font-size:15px;position:relative;word-break:break-word;cursor:pointer;display:flex;gap:8px}
 .mine{align-self:flex-end;background:#FFD400;color:#000;border-bottom-right-radius:5px;flex-direction:row-reverse}
-.theirs{align-self:flex-start;background:#1e1e1e;color:#fff;border-bottom-left-radius:5px}
+.theirs{align-self:flex-start;background:rgba(30,30,30,0.92);color:#fff;border-bottom-left-radius:5px}
 .msgAvatar{width:32px;height:32px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:16px;overflow:hidden;flex-shrink:0}
 .msgAvatar img{width:100%;height:100%;object-fit:cover}
 .msg img.chatImg{max-width:220px;border-radius:12px;display:block;margin-top:5px}
@@ -49,7 +58,7 @@ small{font-size:11px;opacity:.7;display:block;margin-bottom:2px}
 .replyBox{font-size:12px;background:rgba(0,0,0,0.12);padding:6px;border-left:3px solid #000;border-radius:6px;margin-bottom:5px;opacity:.8}
 #typing{position:fixed;bottom:125px;left:16px;font-size:12px;color:#00e676;display:none;z-index:5}
 #replyPreview{display:none;background:#1a1a1a;padding:8px 12px;border-left:3px solid #FFD400;font-size:13px;position:fixed;bottom:92px;width:100%;z-index:5}
-#bar{position:fixed;bottom:0;width:100%;background:#0b0b0b;padding:10px 10px 12px;border-top:1px solid #222}
+#bar{position:fixed;bottom:0;width:100%;background:rgba(11,11,11,0.95);padding:10px 10px 12px;border-top:1px solid #222}
 #emojiRow{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto}
 #emojiRow span{background:#1e1e1e;padding:7px 10px;border-radius:20px;cursor:pointer;font-size:16px;flex-shrink:0}
 #row2{display:flex;gap:5px;align-items:center;width:100%}
@@ -73,7 +82,7 @@ body.light #menuBox,body.light #profileBox,body.light #onlineBox,body.light #sto
 #passBox button{background:#FFD400;border:none;padding:12px 30px;border-radius:20px;font-weight:bold;font-size:16px}
 #storyView{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:200;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
 #storyView img{max-width:90%;max-height:60%;border-radius:15px}
-.brand{text-align:center;font-size:11px;color:#666;padding:8px}
+.brand{text-align:center;font-size:11px;color:#aaa;padding:8px;text-shadow:0 1px 3px #000}
 .bigBtn{background:#FFD400;border:none;padding:12px 28px;border-radius:20px;font-weight:bold;font-size:15px;cursor:pointer}
 </style>
 </head>
@@ -128,6 +137,9 @@ body.light #menuBox,body.light #profileBox,body.light #onlineBox,body.light #sto
 const ROOM_PASSWORDS={'public':'','general':'matawi123','admin':'Admin2003'};
 let unlockedRooms=JSON.parse(localStorage.getItem('matawi_unlocked_rooms')||'["public"]');
 let currentRoom=localStorage.getItem('matawi_room')||'public'; let pendingRoom=null;
+function getWelcomeHTML(room){
+  return `<div class="welcomeCard"><div style="font-size:45px">🍃</div><h2>Welcome to Mat_awi!</h2><p>You're in <b>${room}</b> room.<br>Be kind. Be real. Share the vibe. ✨</p><div class="roomLine">🟢 <b>Public</b> - No password, anyone can chat<br>🟡 <b>General</b> - Password: matawi123<br>🔴 <b>Admin</b> - Password: Admin2003</div><p style="font-size:12px;opacity:.7">Tap ➕ above to post a Story • Tap 📷 to send a photo • Tap 🎤 for voice note</p></div>`;
+}
 function updateRoomButtons(){ document.querySelectorAll('.pill').forEach(b=>b.classList.remove('active')); let btn=document.getElementById('btn-'+currentRoom); if(btn) btn.classList.add('active'); document.getElementById('currentRoomLabel').innerText=currentRoom; }
 function doJoin(room){ currentRoom=room; localStorage.setItem('matawi_room',room); if(!unlockedRooms.includes(room)){ unlockedRooms.push(room); localStorage.setItem('matawi_unlocked_rooms',JSON.stringify(unlockedRooms)); } updateRoomButtons(); load(); }
 function tryJoinRoom(room){ if(unlockedRooms.includes(room)){ doJoin(room); return; } let need=ROOM_PASSWORDS[room]; if(!need){ doJoin(room); return; } pendingRoom=room; document.getElementById('passTitle').innerText='🔒 '+room.toUpperCase()+' Room Locked'; document.getElementById('passSub').innerText='Enter password for '+room+' room'; document.getElementById('passError').style.display='none'; document.getElementById('passInput').value=''; document.getElementById('passBox').style.display='flex'; }
@@ -173,9 +185,11 @@ async function load(){
   let chats=data.filter(m=>!m.isStory && (!m.room || m.room===currentRoom));
   let now=Date.now(); lastOnline=[...new Set(chats.filter(m=>now-m.time<300000).map(m=>m.name))]; renderOnline();
   let cur=document.getElementById('name').value; let filtered=chats.filter(m=>!search||(m.text||'').toLowerCase().includes(search)||m.name.toLowerCase().includes(search));
-  document.getElementById('chat').innerHTML=filtered.map(m=>{ let t=m.time?new Date(m.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):''; let av=m.avatarImg?`<img src="${m.avatarImg}">`:(m.avatar||'🍃'); let replyHtml=m.reply?`<div class="replyBox"><b>${m.reply.name}</b><br>${m.reply.text}</div>`:'';
+  let chatHTML=filtered.map(m=>{ let t=m.time?new Date(m.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):''; let av=m.avatarImg?`<img src="${m.avatarImg}">`:(m.avatar||'🍃'); let replyHtml=m.reply?`<div class="replyBox"><b>${m.reply.name}</b><br>${m.reply.text}</div>`:'';
   let media=''; if(m.image) media=`<img class="chatImg" src="${m.image}">`; if(m.audio) media=`<audio controls src="${m.audio}"></audio>`;
-  return `<div class="msg ${m.name===cur?'mine':'theirs'}" onclick="setReply('${m.name}','${(m.text||'').replace(/'/g,'')}')"><div class="msgAvatar">${av}</div><div><small>${m.name}</small>${replyHtml}${m.text||''}${media}<div class="time">${t} ${m.name===cur?'✓✓':''}</div></div></div>` }).join(''); window.scrollTo(0,document.body.scrollHeight);
+  return `<div class="msg ${m.name===cur?'mine':'theirs'}" onclick="setReply('${m.name}','${(m.text||'').replace(/'/g,'')}')"><div class="msgAvatar">${av}</div><div><small>${m.name}</small>${replyHtml}${m.text||''}${media}<div class="time">${t} ${m.name===cur?'✓✓':''}</div></div></div>` }).join('');
+  if(!filtered.length && !search){ chatHTML=getWelcomeHTML(currentRoom)+chatHTML; }
+  document.getElementById('chat').innerHTML=chatHTML; window.scrollTo(0,document.body.scrollHeight);
 }
 updateRoomButtons(); setInterval(load,2000); load();
 </script>
