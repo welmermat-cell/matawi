@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mat_awi 🍃 V4</title>
+<title>Mat_awi 🍃 V4.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#000;color:#fff;transition:.3s}
@@ -18,8 +18,8 @@ body.light input{background:#eee;color:#000}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .header b{font-size:19px;color:#FFD400}
 .online{font-size:12px;color:#00ff88}
-#themeBtn{margin-left:auto;font-size:22px;cursor:pointer;background:none;border:none}
-#search{background:#222;border:none;color:#fff;padding:8px 12px;border-radius:20px;width:80px;outline:none}
+#themeBtn{margin-left:auto;font-size:22px;cursor:pointer;background:none;border:none;flex-shrink:0}
+#search{background:#222;border:none;color:#fff;padding:8px 12px;border-radius:20px;width:70px;outline:none;flex-shrink:0}
 #chat{margin-top:85px;margin-bottom:145px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:82%;padding:10px 14px;border-radius:18px;font-size:15px;position:relative;word-break:break-word;cursor:pointer;display:flex;gap:8px}
 .mine{align-self:flex-end;background:#FFD400;color:#000;border-bottom-right-radius:5px;flex-direction:row-reverse}
@@ -34,15 +34,15 @@ small{font-size:11px;opacity:.7;display:block;margin-bottom:2px}
 #typing{position:fixed;bottom:130px;left:15px;font-size:12px;color:#00ff88;display:none}
 #replyPreview{display:none;background:#111;padding:8px 12px;border-left:3px solid #FFD400;font-size:13px;position:fixed;bottom:98px;width:100%;z-index:5}
 #bar{position:fixed;bottom:0;width:100%;background:#111;padding:8px;border-top:1px solid #333}
-#row1{display:flex;gap:5px;margin-bottom:6px}
-#row1 span{background:#222;padding:7px 10px;border-radius:20px;cursor:pointer;font-size:16px}
-#row2{display:flex;gap:5px;align-items:center}
-input{flex:1;padding:12px;border-radius:20px;border:1px solid #333;background:#222;color:#fff;outline:none}
-#name{max-width:80px}
-.iconBtn{background:#222;border:none;font-size:20px;padding:10px 12px;border-radius:50%;cursor:pointer;color:#fff}
+#row1{display:flex;gap:5px;margin-bottom:6px;overflow-x:auto}
+#row1 span{background:#222;padding:7px 10px;border-radius:20px;cursor:pointer;font-size:16px;flex-shrink:0}
+#row2{display:flex;gap:4px;align-items:center;width:100%}
+input{flex:1;min-width:0;padding:12px 10px;border-radius:20px;border:1px solid #333;background:#222;color:#fff;outline:none;font-size:14px}
+#name{max-width:52px;padding:12px 4px;text-align:center;font-size:13px}
+.iconBtn{flex-shrink:0;width:38px;height:38px;padding:0;font-size:18px;display:flex;align-items:center;justify-content:center;background:#222;border:none;border-radius:50%;cursor:pointer;color:#fff}
 .iconBtn.rec{background:#ff3b30;color:#fff;animation:pulse 1s infinite}
 @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
-button.sendBtn{background:#FFD400;border:none;padding:12px 16px;border-radius:20px;font-weight:bold;color:#000}
+button.sendBtn{flex-shrink:0;width:42px;height:42px;padding:0;font-size:18px;background:#FFD400;border:none;border-radius:50%;font-weight:bold;color:#000;cursor:pointer;display:flex;align-items:center;justify-content:center}
 #profileBox,#onlineBox{display:none;position:fixed;top:70px;left:10px;right:10px;background:#222;color:#fff;padding:15px;border-radius:15px;z-index:20;text-align:center}
 #profileBox span{font-size:30px;cursor:pointer;padding:5px}
 .onlineUser{display:flex;align-items:center;gap:10px;padding:8px;text-align:left;border-bottom:1px solid #333}
@@ -52,7 +52,7 @@ button.sendBtn{background:#FFD400;border:none;padding:12px 16px;border-radius:20
 <body>
 <div class="header" onclick="toggleOnline()">
 <div class="avatar" id="myAvatar" onclick="event.stopPropagation();openProfile()">🍃</div>
-<div><b>Mat_awi 🍃</b><br><span class="online" id="onlineTxt">● Online - Tap to see who is online</span></div>
+<div style="min-width:0"><b>Mat_awi 🍃</b><br><span class="online" id="onlineTxt">● Online - Tap to see who is online</span></div>
 <button id="themeBtn" onclick="event.stopPropagation();toggleTheme()">🌙</button>
 <input id="search" placeholder="🔍 Search" oninput="load()" onclick="event.stopPropagation()">
 </div>
@@ -67,12 +67,12 @@ button.sendBtn{background:#FFD400;border:none;padding:12px 16px;border-radius:20
 <div id="bar">
 <div id="row1"><span onclick="addEmoji('😂')">😂</span><span onclick="addEmoji('🔥')">🔥</span><span onclick="addEmoji('❤️')">❤️</span><span onclick="addEmoji('🍃')">🍃</span><span onclick="addEmoji('😍')">😍</span><span onclick="addEmoji('👏')">👏</span><span onclick="addEmoji('💯')">💯</span></div>
 <div id="row2">
-<input id="name" placeholder="Your name">
+<input id="name" placeholder="Name">
 <input id="text" placeholder="Type a message..." onkeydown="if(event.key==='Enter')send()" oninput="showTyping()">
 <button class="iconBtn" onclick="document.getElementById('chatPhoto').click()">📷</button>
 <input type="file" id="chatPhoto" accept="image/*" style="display:none" onchange="sendPhoto(event)">
 <button class="iconBtn" id="micBtn" onclick="toggleVoice()">🎤</button>
-<button class="sendBtn" onclick="send()">Send ➤</button>
+<button class="sendBtn" onclick="send()">➤</button>
 </div>
 <div id="voiceHint" style="display:none;text-align:center;color:#ff3b30;font-size:13px;margin-top:5px">🔴 Recording... Tap 🎤 again to send</div>
 </div>
