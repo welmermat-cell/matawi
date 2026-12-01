@@ -4,58 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matawi Chess</title>
+<link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
 <style>
 body{background:#111;color:white;font-family:Arial;text-align:center;margin:0;padding:10px}
-h1{margin:5px} #board{display:grid;grid-template-columns:repeat(8,1fr);width:min(92vw,480px);margin:10px auto;border:3px solid #fff}
-.sq{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,7vw,44px);cursor:pointer}
-.light{background:#eeeed2;color:#000}.dark{background:#769656;color:#000}
-.sel{outline:4px solid yellow}.dot{outline:4px solid red}
-button{padding:12px 20px;font-size:16px;border-radius:10px;border:0;background:#25D366;font-weight:bold}
+h1{margin:5px}
+#myBoard{width:min(92vw,480px);margin:10px auto}
+button{padding:12px 20px;font-size:16px;border-radius:10px;border:0;background:#25D366;font-weight:bold;margin:5px}
 </style>
 </head>
 <body>
 <h1>♔ Matawi Chess ♚</h1>
-<p id="turn">White to move - Tap a piece, then tap where to go</p>
-<div id="board"></div>
+<p id="status">White to move - Drag or Tap a piece</p>
+<div id="myBoard"></div>
 <button onclick="location.reload()">↻ New Game</button>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <script>
-let board=[
-["♜","♞","♝","♛","♚","♝","♞","♜"],
-["♟","♟","♟","♟","♟","♟","♟","♟"],
-["","","","","","","",""],
-["","","","","","","",""],
-["","","","","","","",""],
-["","","","","","","",""],
-["♙","♙","♙","♙","♙","♙","♙","♙"],
-["♖","♘","♗","♕","♔","♗","♘","♖"]];
-let sel=null, turn='W';
-let white="♔♕♖♗♘♙", black="♚♛♜♝♞♟";
-function draw(){
- let b=document.getElementById('board'); b.innerHTML='';
- for(let r=0;r<8;r++) for(let c=0;c<8;c++){
-  let d=document.createElement('div');
-  d.className='sq '+((r+c)%2==0?'light':'dark');
-  d.textContent=board[r][c];
-  if(sel && sel[0]==r && sel[1]==c) d.classList.add('sel');
-  d.onclick=()=>click(r,c);
-  b.appendChild(d);
- }
- document.getElementById('turn').textContent=(turn=='W'?'White':'Black')+' to move';
+var game = new Chess();
+function update(){
+ var m = game.in_checkmate() ? 'Checkmate! '+(game.turn()==='w'?'Black wins':'White wins') :
+ game.in_draw() ? 'Draw!' :
+ game.in_check() ? 'Check! '+(game.turn()==='w'?'White':'Black')+' to move' :
+ (game.turn()==='w'?'White':'Black')+' to move';
+ document.getElementById('status').textContent = m;
 }
-function isOwn(p){ return turn=='W' ? white.includes(p) : black.includes(p); }
-function isEnemy(p){ return turn=='W' ? black.includes(p) : white.includes(p); }
-function click(r,c){
- let p=board[r][c];
- if(sel){
-  let [sr,sc]=sel;
-  if(sr==r && sc==c){sel=null;draw();return;}
-  if(isOwn(p)){sel=[r,c];draw();return;}
-  board[r][c]=board[sr][sc]; board[sr][sc]='';
-  turn=turn=='W'?'B':'W'; sel=null; draw(); return;
- }
- if(isOwn(p)){sel=[r,c];draw();}
-}
-draw();
+var board = Chessboard('myBoard',{
+ draggable:true,
+ dropOffBoard:'snapback',
+ position:'start',
+ onDragStart:function(s,p){ if(game.game_over()) return false; if((game.turn()==='w' && p.search(/^b/)!==-1) || (game.turn()==='b' && p.search(/^w/)!==-1)) return false; },
+ onDrop:function(s,t){
+   var move = game.move({from:s,to:t,promotion:'q'});
+   if(move===null) return 'snapback';
+   update();
+ },
+ onSnapEnd:function(){ board.position(game.fen()); }
+});
+update();
 </script>
 </body>
 </html>
