@@ -2,46 +2,140 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Matawi Chess</title>
-<link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
 <style>
-body{background:#111;color:white;font-family:Arial;text-align:center;margin:0;padding:10px}
-h1{margin:5px}
-#myBoard{width:min(92vw,480px);margin:10px auto}
-button{padding:12px 20px;font-size:16px;border-radius:10px;border:0;background:#25D366;font-weight:bold;margin:5px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#111;color:#fff;font-family:Arial;text-align:center;margin:0;padding:10px;touch-action:none}
+h1{margin:6px 0;font-size:26px}
+#status{margin:6px;font-size:16px}
+#board{display:grid;grid-template-columns:repeat(8,1fr);width:min(92vw,480px);margin:12px auto;border:3px solid #fff;touch-action:none;user-select:none}
+.sq{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(30px,8vw,46px);position:relative}
+.light{background:#eeeed2;color:#000}
+.dark{background:#769656;color:#000}
+.sel{background:#f7f769 !important}
+.legal::after{content:'';position:absolute;width:22%;height:22%;background:rgba(0,0,0,.35);border-radius:50%}
+.piece{width:100%;height:100%;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none}
+.piece.dragging{position:fixed;z-index:99;pointer-events:none;font-size:52px;width:60px;height:60px}
+button{padding:14px 22px;font-size:16px;border-radius:12px;border:0;background:#25D366;font-weight:bold;margin:5px}
+#msg{color:#ffeb3b;min-height:20px}
 </style>
 </head>
 <body>
 <h1>♔ Matawi Chess ♚</h1>
-<p id="status">White to move - Drag or Tap a piece</p>
-<div id="myBoard"></div>
+<p id="status">White to move</p>
+<p id="msg">Tap a piece, then tap a dot — or DRAG it</p>
+<div id="board"></div>
 <button onclick="location.reload()">↻ New Game</button>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+<button onclick="undo()">↩ Undo</button>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <script>
 var game = new Chess();
-function update(){
- var m = game.in_checkmate() ? 'Checkmate! '+(game.turn()==='w'?'Black wins':'White wins') :
- game.in_draw() ? 'Draw!' :
- game.in_check() ? 'Check! '+(game.turn()==='w'?'White':'Black')+' to move' :
- (game.turn()==='w'?'White':'Black')+' to move';
- document.getElementById('status').textContent = m;
+var sel = null;
+var legalMoves = [];
+var dragEl = null, dragFrom = null;
+
+var unicode = {p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚',P:'♙',R:'♖',N:'♘',B:'♗',Q:'♕',K:'♔'};
+
+function draw(){
+  var b = document.getElementById('board');
+  b.innerHTML = '';
+  var pos = game.board();
+  for(var r=0;r<8;r++){
+    for(var c=0;c<8;c++){
+      var sq = document.createElement('div');
+      sq.className = 'sq ' + ((r+c)%2==0?'light':'dark');
+      sq.dataset.sq = 'abcdefgh'[c] + (8-r);
+      if(sel === sq.dataset.sq) sq.classList.add('sel');
+      if(legalMoves.indexOf(sq.dataset.sq)!==-1) sq.classList.add('legal');
+      var cell = pos[r][c];
+      if(cell){
+        var span = document.createElement('div');
+        span.className = 'piece';
+        span.textContent = unicode[cell.color==='w'?cell.type.toUpperCase():cell.type];
+        span.dataset.sq = sq.dataset.sq;
+        span.addEventListener('pointerdown', startDrag);
+        sq.appendChild(span);
+      }
+      sq.addEventListener('click', onTap);
+      b.appendChild(sq);
+    }
+  }
+  var s = game.in_checkmate() ? 'CHECKMATE! '+(game.turn()==='w'?'Black':'White')+' wins!' :
+        game.in_draw() ? 'Draw!' :
+        game.in_check() ? 'CHECK! '+(game.turn()==='w'?'White':'Black')+' to move' :
+        (game.turn()==='w'?'White ⚪':'Black ⚫')+' to move';
+  document.getElementById('status').textContent = s;
 }
-var board = Chessboard('myBoard',{
- draggable:true,
- dropOffBoard:'snapback',
- position:'start',
- onDragStart:function(s,p){ if(game.game_over()) return false; if((game.turn()==='w' && p.search(/^b/)!==-1) || (game.turn()==='b' && p.search(/^w/)!==-1)) return false; },
- onDrop:function(s,t){
-   var move = game.move({from:s,to:t,promotion:'q'});
-   if(move===null) return 'snapback';
-   update();
- },
- onSnapEnd:function(){ board.position(game.fen()); }
-});
-update();
+
+function tryMove(from,to){
+  var m = game.move({from:from,to:to,promotion:'q'});
+  if(!m){
+    document.getElementById('msg').textContent = 'Illegal move! Try another square.';
+    return false;
+  }
+  sel = null; legalMoves = [];
+  document.getElementById('msg').textContent = 'Tap a piece, then tap a dot — or DRAG it';
+  draw();
+  return true;
+}
+
+function onTap(e){
+  var sq = e.currentTarget.dataset.sq;
+  // If we have a piece selected and tapped a legal square -> move
+  if(sel && legalMoves.indexOf(sq)!==-1){
+    tryMove(sel,sq); return;
+  }
+  // Select a piece
+  var piece = game.get(sq);
+  if(piece && piece.color === game.turn()){
+    sel = sq;
+    legalMoves = game.moves({square:sq, verbose:true}).map(function(m){return m.to});
+    document.getElementById('msg').textContent = 'Selected! Now tap a dot.';
+    draw();
+  } else if(sel){
+    sel = null; legalMoves = []; draw();
+  }
+}
+
+function startDrag(e){
+  e.preventDefault();
+  var from = e.target.dataset.sq;
+  var piece = game.get(from);
+  if(!piece || piece.color !== game.turn()) return;
+  dragFrom = from;
+  sel = from;
+  legalMoves = game.moves({square:from, verbose:true}).map(function(m){return m.to});
+  draw();
+  // create floating piece
+  dragEl = document.createElement('div');
+  dragEl.className = 'piece dragging';
+  dragEl.textContent = e.target.textContent;
+  document.body.appendChild(dragEl);
+  moveDrag(e);
+  window.addEventListener('pointermove', moveDrag);
+  window.addEventListener('pointerup', endDrag, {once:true});
+}
+function moveDrag(e){
+  if(!dragEl) return;
+  dragEl.style.left = (e.clientX-30)+'px';
+  dragEl.style.top = (e.clientY-30)+'px';
+}
+function endDrag(e){
+  window.removeEventListener('pointermove', moveDrag);
+  if(dragEl){ dragEl.remove(); dragEl=null; }
+  var el = document.elementFromPoint(e.clientX, e.clientY);
+  var sqEl = el ? el.closest('.sq') : null;
+  if(sqEl && dragFrom){
+    tryMove(dragFrom, sqEl.dataset.sq);
+  } else {
+    sel=null; legalMoves=[]; draw();
+  }
+  dragFrom=null;
+}
+function undo(){ game.undo(); sel=null; legalMoves=[]; draw(); }
+draw();
 </script>
 </body>
 </html>
