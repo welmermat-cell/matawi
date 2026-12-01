@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mat_awi 🍃 V6 Rooms</title>
+<title>Mat_awi by Mat 🍃</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#000;color:#fff}
@@ -12,15 +12,16 @@ body.light .header{background:#fff;color:#000}
 body.light .msg.theirs{background:#fff;color:#000;box-shadow:0 1px 3px #ccc}
 body.light #bar,body.light #profileBox,body.light #onlineBox{background:#fff;color:#000}
 body.light input{background:#eee;color:#000}
-.header{background:#000;padding:10px 15px;position:fixed;top:0;width:100%;border-bottom:2px solid #FFD400;z-index:10;display:flex;align-items:center;gap:8px}
-.avatar{width:42px;height:42px;background:#FFD400;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;flex-shrink:0}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.header b{font-size:18px;color:#FFD400}
+.header{background:linear-gradient(90deg,#000,#1a1a00);padding:10px 15px;position:fixed;top:0;width:100%;border-bottom:2px solid #FFD400;z-index:10;display:flex;align-items:center;gap:8px}
+.logo{width:46px;height:46px;background:#FFD400;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;flex-shrink:0;border:2px solid #fff}
+.logo img{width:100%;height:100%;object-fit:cover}
+.header b{font-size:18px;color:#FFD400;line-height:1.1}
+.header small{font-size:10px;color:#aaa}
 .online{font-size:11px;color:#00ff88}
 #themeBtn{margin-left:auto;font-size:20px;cursor:pointer;background:none;border:none;flex-shrink:0}
 #search{background:#222;border:none;color:#fff;padding:8px 10px;border-radius:20px;width:65px;outline:none;flex-shrink:0}
-#chat{margin-top:145px;margin-bottom:145px;padding:12px;display:flex;flex-direction:column;gap:10px}
-#roomBar{position:fixed;top:66px;left:0;width:100%;background:#111;padding:8px 10px;z-index:9;border-bottom:1px solid #333}
+#chat{margin-top:235px;margin-bottom:145px;padding:12px;display:flex;flex-direction:column;gap:10px}
+#roomBar{position:fixed;top:68px;left:0;width:100%;background:#111;padding:8px 10px;z-index:9;border-bottom:1px solid #333}
 body.light #roomBar{background:#fff}
 #roomBtns{display:flex;gap:5px;overflow-x:auto;margin-bottom:6px}
 .roomBtn{flex-shrink:0;border:none;padding:8px 12px;border-radius:20px;font-weight:bold;font-size:13px;cursor:pointer;background:#222;color:#fff}
@@ -28,9 +29,16 @@ body.light #roomBar{background:#fff}
 .roomBtn.public.active{background:#00ff88;color:#000}
 .roomBtn.admin.active{background:#ff3b30;color:#fff}
 #roomRow{display:flex;gap:5px;align-items:center;font-size:13px}
-#roomRow input{max-width:120px;padding:7px 10px;font-size:13px}
+#roomRow input{max-width:110px;padding:7px 10px;font-size:13px}
 .miniBtn{background:#FFD400;border:none;padding:7px 10px;border-radius:15px;font-weight:bold;font-size:12px;cursor:pointer}
 .miniBtn.red{background:#ff3b30;color:#fff}
+#storiesBar{position:fixed;top:138px;left:0;width:100%;background:#0a0a0a;padding:8px 10px;display:flex;gap:10px;overflow-x:auto;z-index:9;border-bottom:1px solid #222}
+body.light #storiesBar{background:#fff}
+.story{flex-shrink:0;text-align:center;width:60px;cursor:pointer}
+.storyCircle{width:52px;height:52px;border-radius:50%;border:3px solid #FFD400;padding:2px;overflow:hidden;margin:0 auto;background:#222;display:flex;align-items:center;justify-content:center;font-size:24px}
+.storyCircle img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.storyCircle.mine{border-color:#00ff88}
+.story span{font-size:11px;display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msg{max-width:82%;padding:10px 14px;border-radius:18px;font-size:15px;position:relative;word-break:break-word;cursor:pointer;display:flex;gap:8px}
 .mine{align-self:flex-end;background:#FFD400;color:#000;border-bottom-right-radius:5px;flex-direction:row-reverse}
 .theirs{align-self:flex-start;background:#1a1a1a;color:#fff;border-bottom-left-radius:5px}
@@ -52,44 +60,45 @@ input{flex:1;min-width:0;padding:12px 10px;border-radius:20px;border:1px solid #
 .iconBtn{flex-shrink:0;width:38px;height:38px;padding:0;font-size:18px;display:flex;align-items:center;justify-content:center;background:#222;border:none;border-radius:50%;cursor:pointer;color:#fff}
 .iconBtn.rec{background:#ff3b30;color:#fff}
 button.sendBtn{flex-shrink:0;width:42px;height:42px;padding:0;font-size:18px;background:#FFD400;border:none;border-radius:50%;font-weight:bold;color:#000;cursor:pointer;display:flex;align-items:center;justify-content:center}
-#profileBox,#onlineBox{display:none;position:fixed;top:70px;left:10px;right:10px;background:#222;color:#fff;padding:15px;border-radius:15px;z-index:20;text-align:center}
+#profileBox,#onlineBox,#storyBox{display:none;position:fixed;top:70px;left:10px;right:10px;background:#222;color:#fff;padding:15px;border-radius:15px;z-index:20;text-align:center}
 #profileBox span{font-size:30px;cursor:pointer;padding:5px}
 .onlineUser{display:flex;align-items:center;gap:10px;padding:8px;text-align:left;border-bottom:1px solid #333}
 .dot{width:10px;height:10px;background:#00ff88;border-radius:50%}
 #passBox{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:100;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
 #passBox input{max-width:250px;margin:12px 0;text-align:center;font-size:18px}
 #passBox button{background:#FFD400;border:none;padding:12px 30px;border-radius:20px;font-weight:bold;font-size:16px}
+#storyView{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:200;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+#storyView img{max-width:90%;max-height:60%;border-radius:15px}
+#footerBrand{text-align:center;font-size:11px;color:#888;padding:10px}
 </style>
 </head>
 <body>
-<div id="passBox">
-<div style="font-size:60px">🔒</div><h2 id="passTitle">Enter Password</h2><p id="passSub"></p>
-<input id="passInput" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')checkRoomPass()">
-<button onclick="checkRoomPass()">Unlock 🔓</button>
-<button onclick="closePassBox()" style="background:#444;color:#fff;margin-top:10px">Cancel</button>
-<p id="passError" style="color:#ff3b30;display:none">Wrong password!</p>
-</div>
+<div id="passBox"><div style="font-size:60px">🔒</div><h2 id="passTitle">Enter Password</h2><p id="passSub"></p><input id="passInput" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')checkRoomPass()"><button onclick="checkRoomPass()">Unlock 🔓</button><button onclick="closePassBox()" style="background:#444;color:#fff;margin-top:10px">Cancel</button><p id="passError" style="color:#ff3b30;display:none">Wrong password!</p></div>
+<div id="storyView"><div id="storyViewContent"></div><br><button onclick="closeStory()" style="background:#FFD400;border:none;padding:12px 30px;border-radius:20px;font-weight:bold">Close ✖️</button></div>
 
 <div class="header" onclick="toggleOnline()">
-<div class="avatar" id="myAvatar" onclick="event.stopPropagation();openProfile()">🍃</div>
-<div style="min-width:0"><b>Mat_awi 🍃</b><br><span class="online" id="onlineTxt">● Online</span></div>
+<div class="logo" id="myAvatar" onclick="event.stopPropagation();openProfile()">🍃</div>
+<div style="min-width:0"><b>Mat_awi 🍃<br><small style="color:#FFD400">by Mat</small></b><br><span class="online" id="onlineTxt">● Online</span></div>
 <button id="themeBtn" onclick="event.stopPropagation();toggleTheme()">🌙</button>
 <input id="search" placeholder="🔍 Search" oninput="load()" onclick="event.stopPropagation()">
 </div>
 
 <div id="roomBar">
-<div id="roomBtns">
-<button class="roomBtn public" id="btn-public" onclick="tryJoinRoom('public')">🟢 Public - No Password</button>
-<button class="roomBtn" id="btn-general" onclick="tryJoinRoom('general')">🟡 General - Locked</button>
-<button class="roomBtn admin" id="btn-admin" onclick="tryJoinRoom('admin')">🔴 Admin - Locked</button>
-</div>
-<div id="roomRow">🔒 Now in: <b id="currentRoomLabel">public</b> &nbsp; Custom: <input id="roomInput" placeholder="type room"> <button class="miniBtn" onclick="joinCustom()">Join</button> <button class="miniBtn red" onclick="deleteAll()">🗑️ Delete</button></div>
+<div id="roomBtns"><button class="roomBtn public" id="btn-public" onclick="tryJoinRoom('public')">🟢 Public</button><button class="roomBtn" id="btn-general" onclick="tryJoinRoom('general')">🟡 General</button><button class="roomBtn admin" id="btn-admin" onclick="tryJoinRoom('admin')">🔴 Admin</button><button class="roomBtn" onclick="shareApp()" style="background:#00ff88;color:#000">📤 Share</button></div>
+<div id="roomRow">🔒 Now in: <b id="currentRoomLabel">public</b> &nbsp; Custom: <input id="roomInput" placeholder="room"> <button class="miniBtn" onclick="joinCustom()">Join</button> <button class="miniBtn red" onclick="deleteAll()">🗑️ Delete</button></div>
 </div>
 
-<div id="profileBox"><b>Choose your profile photo</b><br><br><span onclick="pickEmoji('😎')">😎</span><span onclick="pickEmoji('😍')">😍</span><span onclick="pickEmoji('🔥')">🔥</span><span onclick="pickEmoji('👦🏾')">👦🏾</span><span onclick="pickEmoji('👩🏾')">👩🏾</span><span onclick="pickEmoji('🦁')">🦁</span><span onclick="pickEmoji('🍃')">🍃</span><br><br><input type="file" accept="image/*" onchange="uploadPhoto(event)"><br><br><button onclick="closeProfile()" style="background:#FFD400;border:none;padding:10px 20px;border-radius:20px;font-weight:bold">Done ✓</button></div>
+<div id="storiesBar">
+<div class="story" onclick="openStoryBox()"><div class="storyCircle mine">➕</div><span>Your Story</span></div>
+<div id="storiesList" style="display:flex;gap:10px"></div>
+</div>
+
+<div id="profileBox"><b>🍃 Mat_awi by Mat</b><br>Choose your profile photo<br><br><span onclick="pickEmoji('😎')">😎</span><span onclick="pickEmoji('😍')">😍</span><span onclick="pickEmoji('🔥')">🔥</span><span onclick="pickEmoji('👦🏾')">👦🏾</span><span onclick="pickEmoji('👩🏾')">👩🏾</span><span onclick="pickEmoji('🦁')">🦁</span><span onclick="pickEmoji('🍃')">🍃</span><br><br><input type="file" accept="image/*" onchange="uploadPhoto(event)"><br><br><button onclick="closeProfile()" style="background:#FFD400;border:none;padding:10px 20px;border-radius:20px;font-weight:bold">Done ✓</button></div>
 <div id="onlineBox"><b>🟢 Who is Online in this room</b><div id="onlineList" style="margin-top:10px"></div><br><button onclick="closeOnline()" style="background:#FFD400;border:none;padding:10px 20px;border-radius:20px;font-weight:bold">Close</button></div>
+<div id="storyBox"><b>📸 Add Story</b><br><p>Post a photo or text that lasts 24h</p><input type="file" id="storyPhoto" accept="image/*"><br><br><input id="storyText" placeholder="Story text... e.g. Good morning! 🍃"><br><br><button onclick="postStory()" style="background:#FFD400;border:none;padding:12px 30px;border-radius:20px;font-weight:bold">Post Story ✨</button><br><br><button onclick="closeStoryBox()" style="background:#444;color:#fff;border:none;padding:10px 20px;border-radius:20px">Cancel</button></div>
 
 <div id="chat"></div>
+<div id="footerBrand">🍃 Mat_awi by Mat • Made in Kenya 🇰🇪 • Share the vibe!</div>
 <div id="typing">✍️ Someone is typing...</div>
 <div id="replyPreview"><span id="replyText"></span> <span style="float:right;cursor:pointer" onclick="cancelReply()">✖️</span></div>
 <div id="bar">
@@ -98,47 +107,22 @@ button.sendBtn{flex-shrink:0;width:42px;height:42px;padding:0;font-size:18px;bac
 <div id="voiceHint" style="display:none;text-align:center;color:#ff3b30;font-size:13px;margin-top:5px">🔴 Recording... Tap 🎤 again to send</div>
 </div>
 <script>
-// === ROOM PASSWORDS - YOU CAN CHANGE THESE ===
-const ROOM_PASSWORDS = {
-  'public': '', // NO PASSWORD
-  'general': 'matawi123',
-  'admin': 'Admin2003'
-};
-let unlockedRooms = JSON.parse(localStorage.getItem('matawi_unlocked_rooms')||'["public"]');
-let currentRoom = localStorage.getItem('matawi_room')||'public';
-let pendingRoom = null;
-function updateRoomButtons(){
-  document.querySelectorAll('.roomBtn').forEach(b=>b.classList.remove('active'));
-  let btn=document.getElementById('btn-'+currentRoom);
-  if(btn) btn.classList.add('active');
-  document.getElementById('currentRoomLabel').innerText=currentRoom;
-  document.getElementById('onlineTxt').innerText='● Online in '+currentRoom;
-}
-function doJoin(room){
-  currentRoom=room; localStorage.setItem('matawi_room',room);
-  if(!unlockedRooms.includes(room)){ unlockedRooms.push(room); localStorage.setItem('matawi_unlocked_rooms',JSON.stringify(unlockedRooms)); }
-  updateRoomButtons(); load();
-}
-function tryJoinRoom(room){
-  if(unlockedRooms.includes(room)){ doJoin(room); return; }
-  let need=ROOM_PASSWORDS[room];
-  if(!need){ doJoin(room); return; }
-  pendingRoom=room;
-  document.getElementById('passTitle').innerText='🔒 '+room.toUpperCase()+' Room Locked';
-  document.getElementById('passSub').innerText='Enter password for '+room+' room';
-  document.getElementById('passError').style.display='none';
-  document.getElementById('passInput').value='';
-  document.getElementById('passBox').style.display='flex';
-  setTimeout(()=>document.getElementById('passInput').focus(),100);
-}
-function checkRoomPass(){
-  let p=document.getElementById('passInput').value;
-  if(p===ROOM_PASSWORDS[pendingRoom]){ document.getElementById('passBox').style.display='none'; doJoin(pendingRoom); }
-  else { document.getElementById('passError').style.display='block'; }
-}
+const ROOM_PASSWORDS={'public':'','general':'matawi123','admin':'Admin2003'};
+let unlockedRooms=JSON.parse(localStorage.getItem('matawi_unlocked_rooms')||'["public"]');
+let currentRoom=localStorage.getItem('matawi_room')||'public'; let pendingRoom=null;
+function updateRoomButtons(){ document.querySelectorAll('.roomBtn').forEach(b=>b.classList.remove('active')); let btn=document.getElementById('btn-'+currentRoom); if(btn) btn.classList.add('active'); document.getElementById('currentRoomLabel').innerText=currentRoom; }
+function doJoin(room){ currentRoom=room; localStorage.setItem('matawi_room',room); if(!unlockedRooms.includes(room)){ unlockedRooms.push(room); localStorage.setItem('matawi_unlocked_rooms',JSON.stringify(unlockedRooms)); } updateRoomButtons(); load(); }
+function tryJoinRoom(room){ if(unlockedRooms.includes(room)){ doJoin(room); return; } let need=ROOM_PASSWORDS[room]; if(!need){ doJoin(room); return; } pendingRoom=room; document.getElementById('passTitle').innerText='🔒 '+room.toUpperCase()+' Room Locked'; document.getElementById('passSub').innerText='Enter password for '+room+' room'; document.getElementById('passError').style.display='none'; document.getElementById('passInput').value=''; document.getElementById('passBox').style.display='flex'; }
+function checkRoomPass(){ let p=document.getElementById('passInput').value; if(p===ROOM_PASSWORDS[pendingRoom]){ document.getElementById('passBox').style.display='none'; doJoin(pendingRoom); } else { document.getElementById('passError').style.display='block'; } }
 function closePassBox(){ document.getElementById('passBox').style.display='none'; }
 function joinCustom(){ let r=document.getElementById('roomInput').value.trim().toLowerCase(); if(!r) return; if(ROOM_PASSWORDS[r]){ tryJoinRoom(r); } else { doJoin(r); } document.getElementById('roomInput').value=''; }
 async function deleteAll(){ if(!confirm('Delete ALL messages in room "'+currentRoom+'"?')) return; try{ await fetch('/clear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:currentRoom})}); }catch(e){} load(); alert('Deleted!'); }
+function shareApp(){ let txt=`🍃 Mat_awi by Mat - My Own WhatsApp! 🔥\n\nHey! I built my own chat app! Come chat with me!\n\n👉 https://matawi-1.onrender.com\n\n🟢 Public - No password\n🟡 General - Password: matawi123\n🔴 Admin - Password: Admin2003\n\nMade in Kenya 🇰🇪 by Mat!`; if(navigator.share){ navigator.share({title:'Mat_awi by Mat',text:txt}); } else { navigator.clipboard.writeText(txt); alert('Share message copied! Now paste it on WhatsApp ✅\n\n'+txt); } }
+function openStoryBox(){ document.getElementById('storyBox').style.display='block'; }
+function closeStoryBox(){ document.getElementById('storyBox').style.display='none'; }
+async function postStory(){ let name=document.getElementById('name').value||'Guest'; let text=document.getElementById('storyText').value; let file=document.getElementById('storyPhoto').files[0]; let img=''; if(file){ img=await new Promise(res=>{ let r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(file); }); } if(!text && !img){ alert('Add a photo or text for your story!'); return; } let story={name,text:text||'📸 Story',time:Date.now(),avatar:myAvatar,avatarImg:myAvatarIsImg,image:img,room:currentRoom,isStory:true}; try{ await fetch('/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(story)}); }catch(e){} document.getElementById('storyText').value=''; document.getElementById('storyPhoto').value=''; closeStoryBox(); load(); alert('Story posted! ✨'); }
+function openStoryView(name,text,img,avatar){ document.getElementById('storyViewContent').innerHTML=`<div style="font-size:50px">${avatar}</div><b>${name}</b><p>${text}</p>${img?`<img src="${img}">`:''}`; document.getElementById('storyView').style.display='flex'; }
+function closeStory(){ document.getElementById('storyView').style.display='none'; }
 let myName=localStorage.getItem('matawi_name')||''; document.getElementById('name').value=myName;
 let replyTo=null; let myAvatar=localStorage.getItem('matawi_avatar')||'🍃'; let myAvatarIsImg=localStorage.getItem('matawi_avatar_img')||'';
 let mediaRecorder=null; let audioChunks=[]; let isRecording=false;
@@ -159,13 +143,15 @@ function setReply(n,t){ replyTo={name:n,text:t}; document.getElementById('replyP
 function cancelReply(){ replyTo=null; document.getElementById('replyPreview').style.display='none'; }
 async function sendPhoto(ev){ let f=ev.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=async function(){ await sendMsg('',r.result,''); }; r.readAsDataURL(f); ev.target.value=''; }
 async function toggleVoice(){ if(!isRecording){ try{ let stream=await navigator.mediaDevices.getUserMedia({audio:true}); mediaRecorder=new MediaRecorder(stream); audioChunks=[]; mediaRecorder.ondataavailable=e=>audioChunks.push(e.data); mediaRecorder.onstop=async ()=>{ let blob=new Blob(audioChunks,{type:'audio/webm'}); let r=new FileReader(); r.onload=async ()=>{ await sendMsg('', '', r.result); }; r.readAsDataURL(blob); stream.getTracks().forEach(t=>t.stop()); }; mediaRecorder.start(); isRecording=true; document.getElementById('micBtn').classList.add('rec'); document.getElementById('voiceHint').style.display='block'; }catch(e){ alert('Allow microphone 🎤'); } } else { mediaRecorder.stop(); isRecording=false; document.getElementById('micBtn').classList.remove('rec'); document.getElementById('voiceHint').style.display='none'; } }
-async function sendMsg(text, image, audio){ let name=document.getElementById('name').value||'Guest'; localStorage.setItem('matawi_name',name); let msg={name,text:text|| (image?'📷 Photo': audio?'🎤 Voice note':''), time:Date.now(), reply:replyTo, avatar:myAvatar, avatarImg:myAvatarIsImg, image:image||'', audio:audio||'', room:currentRoom}; try{ await fetch('/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(msg)}); }catch(e){ let l=JSON.parse(localStorage.getItem('matawi_local')||'[]'); l.push(msg); localStorage.setItem('matawi_local',JSON.stringify(l)); } document.getElementById('text').value=''; cancelReply(); load(); }
+async function sendMsg(text, image, audio){ let name=document.getElementById('name').value||'Guest'; localStorage.setItem('matawi_name',name); let msg={name,text:text|| (image?'📷 Photo': audio?'🎤 Voice note':''), time:Date.now(), reply:replyTo, avatar:myAvatar, avatarImg:myAvatarIsImg, image:image||'', audio:audio||'', room:currentRoom}; try{ await fetch('/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(msg)}); }catch(e){} document.getElementById('text').value=''; cancelReply(); load(); }
 async function send(){ let t=document.getElementById('text').value; if(!t) return; await sendMsg(t,'',''); }
 async function load(){
-  let search=document.getElementById('search').value.toLowerCase(); let data=[]; try{ let r=await fetch('/messages'); data=await r.json(); }catch(e){ data=JSON.parse(localStorage.getItem('matawi_local')||'[]'); }
-  data=data.filter(m=>!m.room || m.room===currentRoom || (currentRoom==='public' && !m.room));
-  let now=Date.now(); lastOnline=[...new Set(data.filter(m=>now-m.time<300000).map(m=>m.name))]; renderOnline();
-  let cur=document.getElementById('name').value; let filtered=data.filter(m=>!search||(m.text||'').toLowerCase().includes(search)||m.name.toLowerCase().includes(search));
+  let search=document.getElementById('search').value.toLowerCase(); let data=[]; try{ let r=await fetch('/messages'); data=await r.json(); }catch(e){ data=[]; }
+  let stories=data.filter(m=>m.isStory && (Date.now()-m.time<86400000) && (!m.room || m.room===currentRoom));
+  document.getElementById('storiesList').innerHTML=stories.map(s=>{ let av=s.avatarImg?`<img src="${s.avatarImg}">`:(s.avatar||'🍃'); let safeText=(s.text||'').replace(/'/g,''); return `<div class="story" onclick="openStoryView('${s.name}','${safeText}','${s.image||''}','${s.avatar||'🍃'}')"><div class="storyCircle">${av}</div><span>${s.name}</span></div>` }).join('');
+  let chats=data.filter(m=>!m.isStory && (!m.room || m.room===currentRoom));
+  let now=Date.now(); lastOnline=[...new Set(chats.filter(m=>now-m.time<300000).map(m=>m.name))]; renderOnline();
+  let cur=document.getElementById('name').value; let filtered=chats.filter(m=>!search||(m.text||'').toLowerCase().includes(search)||m.name.toLowerCase().includes(search));
   document.getElementById('chat').innerHTML=filtered.map(m=>{ let t=m.time?new Date(m.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):''; let av=m.avatarImg?`<img src="${m.avatarImg}">`:(m.avatar||'🍃'); let replyHtml=m.reply?`<div class="replyBox"><b>${m.reply.name}</b><br>${m.reply.text}</div>`:'';
   let media=''; if(m.image) media=`<img class="chatImg" src="${m.image}">`; if(m.audio) media=`<audio controls src="${m.audio}"></audio>`;
   return `<div class="msg ${m.name===cur?'mine':'theirs'}" onclick="setReply('${m.name}','${(m.text||'').replace(/'/g,'')}')"><div class="msgAvatar">${av}</div><div><small>${m.name}</small>${replyHtml}${m.text||''}${media}<div class="time">${t} ${m.name===cur?'✓✓':''}</div></div></div>` }).join(''); window.scrollTo(0,document.body.scrollHeight);
