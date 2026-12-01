@@ -5,23 +5,35 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Mat_awi by Mat 🍃</title>
-<link rel="manifest" href="data:application/json,{}">
 <meta name="theme-color" content="#0f3d1a">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f3d1a;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-/* LEAF BACKGROUND */
 .bg{position:fixed;inset:0;z-index:0;background:url('bg.jpg') center/cover no-repeat;}
-.bg:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.35) 40%,rgba(255,235,150,.92) 78%,rgba(255,235,150,.97));}
-header{position:relative;z-index:2;background:rgba(15,61,26,.95);color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(10px)}
+.bg:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.35) 40%,rgba(255,235,150,.92) 78%,rgba(255,235,150,.97))}
+body.dark{background:#0a0a0a}
+body.dark .bg:after{background:linear-gradient(180deg,rgba(0,0,0,.75),rgba(0,0,0,.65) 40%,rgba(20,20,20,.95) 78%,rgba(10,10,10,.98))}
+body.dark .card{background:#1e1e1e;color:#fff}
+body.dark .card p{color:#aaa} body.dark .card label{color:#ddd}
+body.dark .card input{background:#2a2a2a;color:#fff;border-color:#444}
+body.dark .roomRow button{background:#2a2a2a;color:#fff;border-color:#444}
+body.dark .roomRow button.on{background:#ffe95e;color:#000;border-color:#ffe95e}
+body.dark .go{background:#ffe95e;color:#000}
+body.dark .hint{color:#999}
+body.dark #form{background:#1a1a1a;border-color:#333}
+body.dark #form input{background:#2a2a2a;color:#fff;border-color:#444}
+body.dark #form button{background:#ffe95e;color:#000}
+body.dark .msg.other{background:#2a2a2a;color:#fff}
+body.dark header{background:#111}
+header{position:relative;z-index:2;background:rgba(15,61,26,.95);color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between}
 header b{font-size:19px} header span{font-size:11px;opacity:.8}
-header button{background:#fff;color:#0f3d1a;border:none;padding:7px 12px;border-radius:20px;font-weight:800;cursor:pointer}
+.hBtns{display:flex;gap:6px}
+.hBtns button{background:#fff;color:#0f3d1a;border:none;padding:7px 11px;border-radius:20px;font-weight:800;cursor:pointer;font-size:13px}
 #login{position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center;padding:16px}
 .card{background:rgba(255,255,255,.96);width:100%;max-width:380px;border-radius:24px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
 .card h1{text-align:center;font-size:26px;margin-bottom:2px}.card p{text-align:center;color:#666;font-size:13px;margin-bottom:16px}
 .card label{font-size:12px;font-weight:700;color:#444}
-.card input,.card select{width:100%;padding:13px;border:2px solid #eee;border-radius:12px;margin:6px 0 12px;font-size:15px;outline:none}
-.card input:focus{border-color:#0f3d1a}
+.card input{width:100%;padding:13px;border:2px solid #eee;border-radius:12px;margin:6px 0 12px;font-size:15px;outline:none}
 .roomRow{display:flex;gap:8px;margin-bottom:12px}
 .roomRow button{flex:1;padding:10px 4px;border:2px solid #eee;background:#fff;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer}
 .roomRow button.on{background:#0f3d1a;color:#fff;border-color:#0f3d1a}
@@ -29,30 +41,31 @@ header button{background:#fff;color:#0f3d1a;border:none;padding:7px 12px;border-
 .hint{text-align:center;font-size:11px;color:#888;margin-top:10px;line-height:1.5}
 #chat{display:none;flex-direction:column;flex:1;position:relative;z-index:2;min-height:0}
 #msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:82%;padding:9px 11px 7px;border-radius:16px;font-size:15px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.08);animation:pop .2s}
+.msg{max-width:82%;padding:9px 11px 7px;border-radius:16px;font-size:15px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .msg.me{align-self:flex-end;background:#ffe95e;border-bottom-right-radius:4px}
 .msg.other{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
 .msg .name{font-size:11px;font-weight:900;letter-spacing:.3px;margin-bottom:2px;text-transform:uppercase}
-/* NAME COLORS - ONLY NAME CHANGES */
-.msg.me .name{color:#b89b00} /* YOU = DARK YELLOW / GOLD - visible on yellow bubble */
-.msg.other .name{color:#e11d48} /* OTHER PERSON = RED */
-.msg.other.third .name{color:#16a34a} /* THIRD PERSON = GREEN */
+.msg.me .name{color:#8a6d00}
+.msg.other .name{color:#e11d48}
+.msg.other.third .name{color:#16a34a}
+body.dark .msg.me .name{color:#b89b00}
+body.dark .msg.other .name{color:#ff4d6d}
+body.dark .msg.other.third .name{color:#22c55e}
 .msg .time{font-size:10px;color:#999;text-align:right;margin-top:3px}
-.sys{align-self:center;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:5px 12px;border-radius:20px}
-#typing{padding:0 14px 6px;font-size:12px;color:#fff;font-style:italic;text-shadow:0 1px 3px #000;min-height:18px}
+.sys{align-self:center;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:7px 14px;border-radius:20px;text-align:center;max-width:90%}
+#typing{padding:0 14px 6px;font-size:12px;color:#fff;font-style:italic;min-height:18px}
 #form{display:flex;gap:8px;padding:10px;background:rgba(255,255,255,.96);border-top:1px solid #eee}
 #form input{flex:1;padding:13px 14px;border:2px solid #eee;border-radius:25px;font-size:15px;outline:none}
 #form button{background:#0f3d1a;color:#fff;border:none;width:48px;height:48px;border-radius:50%;font-size:20px;cursor:pointer;flex-shrink:0}
-@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
 </style>
 </head>
 <body>
 <div class="bg"></div>
-<header><div><b>🍃 Mat_awi</b> <span id="roomLabel">by Mat</span></div><button onclick="leave()">Leave</button></header>
+<header><div><b>🍃 Mat_awi</b> <span id="roomLabel">by Mat</span></div><div class="hBtns"><button onclick="toggleDark()" id="darkBtn">🌙 Dark</button><button onclick="leave()">Leave</button></div></header>
 
 <div id="login"><div class="card">
-<h1>🍃 Welcome to Mat_awi</h1><p>Kenya's chillest chat • by Mat</p>
-<label>YOUR NAME</label><input id="name" placeholder="e.g. Mat, G..." maxlength="15" value="">
+<h1>🍃 Welcome to Mat_awi</h1><p>Enjoy and be the vibe ✨</p>
+<label>YOUR NAME</label><input id="name" placeholder="e.g. Mat, G..." maxlength="15">
 <label>CHOOSE ROOM</label>
 <div class="roomRow">
 <button type="button" class="on" onclick="pickRoom('public',this)">🟢 Public<br><small>No password</small></button>
@@ -61,23 +74,27 @@ header button{background:#fff;color:#0f3d1a;border:none;padding:7px 12px;border-
 </div>
 <label id="passLabel" style="display:none">ROOM PASSWORD</label><input id="pass" type="password" placeholder="Ask Mat for password" style="display:none">
 <button class="go" onclick="join()">Enter Chat →</button>
-<div class="hint">🟢 Public - anyone can chat<br>🟡 General - friends only<br>🔴 Admin - Mat only<br><br>Made with ❤️ in Kenya</div>
+<div class="hint">🟢 Public - anyone can chat<br>🟡 General - friends only<br>🔴 Admin - Mat only</div>
 </div></div>
 
 <div id="chat"><div id="msgs"></div><div id="typing"></div>
 <form id="form" onsubmit="send(event)"><input id="text" placeholder="Type message..." autocomplete="off"><button>➤</button></form></div>
 
 <script>
-// PASSWORDS - HIDDEN, NOT SHOWN ON SCREEN
 const PASSWORDS={general:'matawi2026', admin:'MatAdmin2026!'};
-let room='public', myName='', others=new Map(); // others name -> color class
-
+let room='public', myName='', others=new Map();
+function toggleDark(){
+  let isDark=document.body.classList.toggle('dark');
+  document.getElementById('darkBtn').textContent=isDark?'☀️ Light':'🌙 Dark';
+  localStorage.setItem('matawi_dark', isDark?'1':'0');
+}
+if(localStorage.getItem('matawi_dark')==='1'){ document.body.classList.add('dark'); document.getElementById('darkBtn').textContent='☀️ Light'; }
 function pickRoom(r,btn){
   room=r; document.querySelectorAll('.roomRow button').forEach(b=>b.classList.remove('on')); btn.classList.add('on');
-  let show = r!=='public';
+  let show=r!=='public';
   document.getElementById('pass').style.display=show?'block':'none';
   document.getElementById('passLabel').style.display=show?'block':'none';
-  document.getElementById('roomLabel').textContent = r==='public'?'• Public':r==='general'?'• General':'• Admin';
+  document.getElementById('roomLabel').textContent=r==='public'?'• Public':r==='general'?'• General':'• Admin';
 }
 function join(){
   myName=document.getElementById('name').value.trim()||'Guest';
@@ -88,19 +105,13 @@ function join(){
   document.getElementById('login').style.display='none';
   document.getElementById('chat').style.display='flex';
   document.getElementById('roomLabel').textContent='• '+room.toUpperCase()+' • '+myName;
-  addSys('Welcome '+myName+'! 🍃 You are '+room);
-  // demo messages to show colors
-  setTimeout(()=>{ addOther('G','Hey Mat! This colour thing is fire 🔥'); },600);
-  setTimeout(()=>{ addOther('Mat','Yeah G! Yellow is me, Red is you'); },1400);
-  setTimeout(()=>{ addOther('Kevo','Yo I am third person, I am green! 💚'); },2200);
+  // ONLY ONE CLEAN WELCOME - NO FAKE CHATS
+  addSys('🍃 Welcome to Mat_awi, '+myName+'! Enjoy and be the vibe ✨');
   localStorage.setItem('matawi_name',myName);
 }
 function getColorClass(name){
   if(name===myName) return 'me';
-  if(!others.has(name)){
-    // first other = red (other), second other = green (third)
-    others.set(name, others.size===0 ? 'other' : 'other third');
-  }
+  if(!others.has(name)){ others.set(name, others.size===0 ? 'other' : 'other third'); }
   return others.get(name);
 }
 function addOther(name,txt){
@@ -116,14 +127,9 @@ function send(e){
   let div=document.createElement('div'); div.className='msg me';
   div.innerHTML='<div class="name">'+myName+' (You)</div>'+t.replace(/</g,'&lt;')+'<div class="time">'+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'</div>';
   document.getElementById('msgs').appendChild(div); inp.value=''; scrollDown();
-  // demo reply - remove when real backend connected
-  setTimeout(()=>{ if(Math.random()>0.4) addOther('G','Nice! I see you in yellow 🟡'); },900);
 }
 function leave(){ location.reload(); }
 document.getElementById('name').value=localStorage.getItem('matawi_name')||'';
-document.getElementById('text').addEventListener('input',()=>{
-  document.getElementById('typing').textContent=document.getElementById('text').value?'...':'';
-});
 </script>
 </body>
 </html>
